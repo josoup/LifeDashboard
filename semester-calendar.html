@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fall 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* IKB monochrome — no greys anywhere */
+  --ikb:#002FA7; --recess:#001E73; --active:#1C4CD6;
+  --plate:#FFFFFF; --mat:#F4F2EC; --canvas:#E4DAC6;
+  --w100:#fff; --w75:rgba(255,255,255,.75); --w60:rgba(255,255,255,.60); --w45:rgba(255,255,255,.45);
+  --rule:rgba(255,255,255,.22);
+  /* Apple */
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --spring:cubic-bezier(.4,0,.2,1.4);
+  --r-sm:8px; --r-btn:12px; --r-card:16px;
+  --tap:44px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--ikb); color:var(--w100);
+  font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12px; font-weight:500; letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.display{font-family:"Archivo Black",-apple-system,system-ui,sans-serif;
+  text-transform:uppercase; line-height:.9; letter-spacing:-.01em; font-weight:400}
+.mono{font-family:"IBM Plex Mono",monospace}
+.lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--w60)}
+
+/* ── header ─────────────────────────────── */
+header{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:16px 22px; flex:none;
+  background:rgba(0,30,115,.72); backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:.5px solid var(--rule); position:relative; z-index:10;
+}
+header .brand{font-size:26px}
+.wk{font-size:11px;color:var(--w75);font-variant-numeric:tabular-nums;letter-spacing:.06em;text-transform:uppercase}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;transition:transform .3s var(--ease),background .3s var(--ease),color .3s var(--ease)}
+button:hover{transform:scale(1.02)} button:active{transform:scale(.96)}
+.nav{display:flex;gap:8px}
+.btn{
+  min-height:var(--tap); padding:0 16px; border-radius:var(--r-btn);
+  background:transparent; border:1px solid var(--rule); color:var(--w75);
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;
+}
+.btn:hover{background:rgba(255,255,255,.08);color:var(--w100)}
+.btn.pri{background:var(--plate);border-color:var(--plate);color:var(--ikb)}
+.btn.pri:hover{background:var(--mat)}
+.btn.sq{width:var(--tap);padding:0;font-size:15px}
+#status{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--w60)}
+#status i{width:6px;height:6px;background:var(--w45);display:block}
+#status.live i{background:var(--canvas)} #status.saving i{background:var(--mat)}
+#status.ro i{background:var(--plate)}
+
+/* ── banner ─────────────────────────────── */
+#banner{display:none;flex:none;margin:8px 22px 0;padding:12px 16px;border-radius:var(--r-sm);
+  background:var(--canvas);color:var(--ikb);font-size:11px;line-height:1.5;letter-spacing:.01em}
+#banner.show{display:block}
+
+/* ── legend ─────────────────────────────── */
+.legend{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;padding:12px 22px;flex:none}
+.lg{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--w75)}
+.sw{width:14px;height:14px;flex:none;border-radius:2px;outline:1px solid rgba(255,255,255,.28)}
+
+/* ── layout ─────────────────────────────── */
+main{flex:1;display:flex;min-height:0;gap:8px;padding:0 22px 22px}
+.calwrap{flex:1;overflow:auto;background:transparent}
+.dayhead,.allday,.grid{display:grid;grid-template-columns:52px repeat(7,1fr);gap:8px}
+.dayhead{position:sticky;top:0;z-index:7;padding-bottom:8px;
+  background:linear-gradient(to bottom,var(--ikb) 82%,transparent)}
+.corner{}
+.dh{background:var(--plate);color:var(--ikb);border-radius:var(--r-sm);
+  padding:10px 8px;text-align:center;min-height:var(--tap)}
+.dh .dow{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.dh .num{font-family:"Archivo Black",system-ui,sans-serif;font-size:22px;line-height:.9;margin-top:4px}
+.dh.today{background:var(--canvas)}
+.dh.brk{background:transparent;border:1px solid var(--rule);color:var(--w45)}
+
+.allday{padding-bottom:8px}
+.adcol{display:flex;flex-direction:column;gap:6px;min-height:8px}
+.chip{border-radius:var(--r-sm);padding:8px 10px;font-size:9.5px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;line-height:1.25;cursor:pointer;
+  transition:transform .3s var(--ease),filter .3s var(--ease)}
+.chip:hover{transform:scale(1.02)}
+
+/* ── grid ───────────────────────────────── */
+.hours{position:relative}
+.hr{height:56px;position:relative}
+.hr span{position:absolute;top:-6px;right:0;font-size:9px;letter-spacing:.08em;color:var(--w45);
+  font-variant-numeric:tabular-nums}
+.daycol{position:relative;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,rgba(255,255,255,.10) 55px,rgba(255,255,255,.10) 56px)}
+.daycol.brk{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,rgba(255,255,255,.05) 55px,rgba(255,255,255,.05) 56px)}
+
+/* ── event blocks: material carries category, label confirms it ── */
+.ev{position:absolute;border-radius:var(--r-sm);padding:8px 10px;overflow:hidden;cursor:pointer;
+  transition:transform .3s var(--ease),filter .3s var(--ease)}
+.ev:hover{transform:scale(1.02);z-index:5}
+.ev:active{transform:scale(.96)}
+.ev.sel{box-shadow:0 0 0 2px var(--canvas)}
+.ev .kind{font-size:8px;letter-spacing:.16em;text-transform:uppercase;opacity:.5;display:block}
+.ev b{font-family:"Archivo Black",system-ui,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:11px;line-height:.95;letter-spacing:-.005em;margin-top:3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ev span.meta{display:block;font-size:9px;letter-spacing:.04em;opacity:.55;margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .flag{position:absolute;top:7px;right:8px;font-size:8px;letter-spacing:.1em;font-weight:600}
+.ev.sh{padding:6px 10px}
+.ev.sh .kind,.ev.sh span.meta{display:none}
+.ev.sh b{margin-top:0;font-size:10px}
+
+/* materials */
+.m-plate {background:var(--plate); color:var(--ikb)}
+.m-mat   {background:var(--mat);   color:var(--ikb)}
+.m-canvas{background:var(--canvas);color:var(--ikb)}
+.m-active{background:var(--active);color:var(--plate)}
+.m-recess{background:var(--recess);color:var(--w60)}
+.m-out   {background:transparent;  color:var(--w75); border:1px solid var(--rule)}
+.m-deadline{background:var(--plate);color:var(--ikb);box-shadow:inset 6px 0 0 var(--active)}
+
+/* ── editor ─────────────────────────────── */
+aside{width:320px;flex:none;display:none;flex-direction:column;gap:8px;overflow:auto}
+aside.open{display:flex}
+.card{background:var(--plate);color:var(--ikb);border-radius:var(--r-card);padding:18px}
+.card h2{font-family:"Archivo Black",system-ui,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:22px;line-height:.9;margin:0 0 14px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(0,47,167,.55);margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;font-size:12px;color:var(--ikb);
+  background:var(--mat);border:1px solid rgba(0,47,167,.18);border-radius:var(--r-sm);
+  padding:0 12px;min-height:var(--tap);letter-spacing:.02em}
+textarea{min-height:72px;padding:12px;resize:vertical;line-height:1.5}
+select{-webkit-appearance:none;appearance:none;text-transform:uppercase;font-size:10px;letter-spacing:.12em;font-weight:600}
+.two{display:flex;gap:8px}.two>div{flex:1}
+.days{display:flex;gap:6px}
+.days button{flex:1;min-height:var(--tap);border:1px solid rgba(0,47,167,.18);background:var(--mat);
+  color:rgba(0,47,167,.5);border-radius:var(--r-sm);font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;font-weight:600}
+.days button.on{background:var(--ikb);border-color:var(--ikb);color:var(--plate)}
+.toggle{display:flex;align-items:center;gap:10px;min-height:var(--tap);
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--ikb);cursor:pointer}
+.toggle input{width:20px;min-height:20px;height:20px;accent-color:var(--ikb);flex:none;padding:0}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts button{flex:1;min-height:var(--tap);border-radius:var(--r-btn);font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+  border:1px solid rgba(0,47,167,.25);background:transparent;color:var(--ikb)}
+.acts .save{background:var(--ikb);border-color:var(--ikb);color:var(--plate)}
+.acts .del{flex:0 0 88px;background:var(--canvas);border-color:var(--canvas)}
+.prov{margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,47,167,.18);
+  font-size:9.5px;line-height:1.6;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,47,167,.6)}
+.prov b{color:var(--ikb)}
+@media (max-width:900px){
+  aside{position:fixed;inset:8px 8px 8px auto;width:min(340px,92vw);z-index:30}
+  main{padding:0 12px 12px} header{padding:14px 12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand display">Fall 2026</div>
+  <div class="nav">
+    <button class="btn sq" id="prev">‹</button>
+    <button class="btn" id="today">Today</button>
+    <button class="btn sq" id="next">›</button>
+  </div>
+  <div class="wk" id="wklabel">—</div>
+  <div class="spacer"></div>
+  <button class="btn pri" id="add">+ Event</button>
+  <button class="btn" id="reload">Reload</button>
+  <div id="status"><i></i><span>connecting</span></div>
+</header>
+
+<div id="banner"></div>
+
+<div class="legend">
+  <span class="lg"><i class="sw" style="background:var(--plate)"></i>Class</span>
+  <span class="lg"><i class="sw" style="background:var(--canvas)"></i>Track</span>
+  <span class="lg"><i class="sw" style="background:var(--active)"></i>Study · authored</span>
+  <span class="lg"><i class="sw" style="background:var(--mat)"></i>Meeting</span>
+  <span class="lg"><i class="sw" style="background:var(--plate);box-shadow:inset 5px 0 0 var(--active)"></i>Deadline</span>
+  <span class="lg"><i class="sw" style="background:var(--recess)"></i>Break</span>
+  <span class="lg"><i class="sw" style="background:transparent;border:1px solid var(--rule)"></i>Admin</span>
+  <span class="lg" style="color:var(--canvas)">▲ Assumed — verify</span>
+</div>
+
+<main>
+  <div class="calwrap">
+    <div class="dayhead" id="dayhead"></div>
+    <div class="allday" id="allday"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <aside id="editor"></aside>
+</main>
+
+<script>
+/* ── config ── */
+const SUPABASE_URL = "https://vafufoksbubesiygmyri.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AEEkro90LGjxR2FEyYkd5A_fas6enBj";
+const TABLE = "cal_events";
+const REST = `${SUPABASE_URL}/rest/v1/${TABLE}`;
+const HEAD = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" };
+
+const H0 = 8, H1 = 21, PX = 56;
+const DOW = ["MO","TU","WE","TH","FR","SA","SU"];
+const DOWLBL = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const KINDS = ["class","practice","study","meeting","project","admin","deadline","break"];
+const MATERIAL = { class:"m-plate", practice:"m-canvas", study:"m-active", meeting:"m-mat",
+                   project:"m-mat", admin:"m-out", deadline:"m-deadline", break:"m-recess" };
+const BREAKS = [["2026-10-12","2026-10-18"],["2026-11-26","2026-11-29"],["2026-12-19","2027-01-10"]];
+const TERM = { start:"2026-08-31", end:"2026-12-18" };
+
+const SEED = [
+ {
+  "title": "MATH H215A · Linear Algebra",
+  "kind": "class",
+  "location": "Hilles 11 (HC)",
+  "days": [
+   "MO",
+   "WE",
+   "FR"
+  ],
+  "from_date": "2026-08-31",
+  "to_date": "2026-12-11",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "08:30",
+  "end_time": "09:25",
+  "notes": "Class Nbr 1413",
+  "source": "peoplesoft",
+  "dismissed": false
+ },
+ {
+  "title": "POLS H171A · Intro Political Theory",
+  "kind": "class",
+  "location": "Founders 220 Common Rm (HC)",
+  "days": [
+   "MO"
+  ],
+  "from_date": "2026-08-31",
+  "to_date": "2026-12-11",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "13:30",
+  "end_time": "15:55",
+  "notes": "Class Nbr 1410 · Division I Social Science",
+  "source": "peoplesoft",
+  "dismissed": false
+ },
+ {
+  "title": "POLS B245 · Philosophy of Law",
+  "kind": "class",
+  "location": "Dalton Hall 2 (BMC)",
+  "days": [
+   "TU",
+   "TH"
+  ],
+  "from_date": "2026-08-31",
+  "to_date": "2026-12-10",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "10:10",
+  "end_time": "11:30",
+  "notes": "Class Nbr 2052",
+  "source": "peoplesoft",
+  "dismissed": false
+ },
+ {
+  "title": "CMSC B113 · Computer Science I",
+  "kind": "class",
+  "location": "Park 245 (BMC)",
+  "days": [
+   "TU",
+   "TH"
+  ],
+  "from_date": "2026-08-31",
+  "to_date": "2026-12-10",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "13:10",
+  "end_time": "14:30",
+  "notes": "Class Nbr 1156",
+  "source": "peoplesoft",
+  "dismissed": false
+ },
+ {
+  "title": "CMSC B113 · Lab",
+  "kind": "class",
+  "location": "Park 231 (BMC)",
+  "days": [
+   "TU"
+  ],
+  "from_date": "2026-08-31",
+  "to_date": "2026-12-10",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "14:40",
+  "end_time": "16:00",
+  "notes": "Lab section",
+  "source": "peoplesoft",
+  "dismissed": false
+ },
+ {
+  "title": "Track practice",
+  "kind": "practice",
+  "location": "GIAC (HC)",
+  "days": [
+   "MO",
+   "TH"
+  ],
+  "from_date": "2026-09-14",
+  "to_date": "2026-12-11",
+  "on_date": null,
+  "all_day": false,
+  "start_time": "16:00",
+  "end_time": "18:00",
+  "notes": "Cohen said Mon/Thu before fall break. TIME IS A GUESS — confirm. Monday overlaps POLS H171A ending 3:55.",
+  "source": "assumed",
+  "dismissed": false
+ },
+ {
+  "title": "Classes begin",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-08-31",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Team meeting",
+  "kind": "meeting",
+  "location": "GIAC Multipurpose Rm",
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-09-01",
+  "all_day": false,
+  "start_time": "16:30",
+  "end_time": "17:30",
+  "notes": "CS lab ends 4:00 at Bryn Mawr — leave early",
+  "source": "cohen-email",
+  "dismissed": false
+ },
+ {
+  "title": "Athletics dept-wide meeting",
+  "kind": "meeting",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-09-02",
+  "all_day": false,
+  "start_time": "19:30",
+  "end_time": "20:30",
+  "notes": null,
+  "source": "cohen-email",
+  "dismissed": false
+ },
+ {
+  "title": "Bryn Mawr add/drop ends",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-09-09",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "First team practice",
+  "kind": "practice",
+  "location": "GIAC (HC)",
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-09-11",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "Time not given",
+  "source": "cohen-email",
+  "dismissed": false
+ },
+ {
+  "title": "Last day to drop a credit",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-09-18",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "Last honest off-ramp",
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Fall break begins 4 PM",
+  "kind": "break",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-10-09",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Classes resume 8 AM",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-10-19",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "BMC first-quarter courses end",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-10-23",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Spring pre-registration opens",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-02",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Faculty concern reports due",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-06",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Plenary",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-08",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Spring pre-registration CLOSES",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-13",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "Do not let this slip",
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Indoor season begins (approx)",
+  "kind": "practice",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-16",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "You said late November — confirm with Cohen",
+  "source": "assumed",
+  "dismissed": false
+ },
+ {
+  "title": "Thanksgiving break begins 4 PM",
+  "kind": "break",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-25",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Classes resume 8:30 AM",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-11-30",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "ALL Bryn Mawr written work due 5 PM",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-10",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "POLS B245 + CMSC B113",
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Haverford classes end · all papers due",
+  "kind": "deadline",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-11",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "MATH H215A + POLS H171A",
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Reading period",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-12",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Reading period",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-13",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Finals period begins",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-14",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": "BMC window opens Dec 13",
+  "source": "academic-calendar",
+  "dismissed": false
+ },
+ {
+  "title": "Semester ends at noon",
+  "kind": "admin",
+  "location": null,
+  "days": null,
+  "from_date": null,
+  "to_date": null,
+  "on_date": "2026-12-18",
+  "all_day": true,
+  "start_time": null,
+  "end_time": null,
+  "notes": null,
+  "source": "academic-calendar",
+  "dismissed": false
+ }
+];
+
+let events = [], readOnly = false, selId = null, anchor = null;
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => addDays(d, -((d.getDay()+6)%7));
+const mins = t => { if(!t) return null; const [h,m] = t.split(":").map(Number); return h*60+m; };
+const fmt = t => { if(!t) return ""; let [h,m] = t.split(":").map(Number);
+  const ap = h>=12?"PM":"AM"; h = h%12||12; return m ? `${h}:${String(m).padStart(2,"0")}${ap}` : `${h}${ap}`; };
+const inBreak = ds => BREAKS.some(([a,b]) => ds>=a && ds<=b);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function setStatus(cls,txt){ const el=document.getElementById("status");
+  el.className=cls; el.querySelector("span").textContent=txt; }
+function banner(msg){ const b=document.getElementById("banner");
+  if(!msg){ b.classList.remove("show"); return; } b.textContent=msg; b.classList.add("show"); }
+
+/* ── data ── */
+async function load(){
+  setStatus("saving","loading");
+  try{
+    const r = await fetch(`${REST}?select=*`, { headers: HEAD });
+    if(!r.ok) throw new Error(r.status);
+    events = await r.json(); readOnly = false; banner(null);
+    setStatus("live", `live · ${events.length}`);
+  }catch(e){
+    events = SEED.map((x,i)=>({ id:"seed-"+i, ...x })); readOnly = true;
+    setStatus("ro","read-only");
+    banner("Can't reach Supabase from this preview, so this is a read-only copy of the seeded schedule. Download the file and open it in your own browser — editing works there, and the data is already live in your “second brain” project.");
+  }
+  render();
+}
+async function save(row){
+  if(readOnly) return alert("Read-only in this preview. Open the downloaded file in your browser to edit.");
+  setStatus("saving","saving");
+  const isNew = !row.id || String(row.id).startsWith("seed-") || row.id==="new";
+  const body = {...row}; if(isNew) delete body.id;
+  body.updated_by = "josue"; body.updated_at = new Date().toISOString();
+  const r = await fetch(isNew?REST:`${REST}?id=eq.${row.id}`,
+    { method:isNew?"POST":"PATCH", headers:{...HEAD,Prefer:"return=representation"}, body:JSON.stringify(body) });
+  if(!r.ok){ setStatus("ro","save failed"); return banner("Save failed: "+await r.text()); }
+  banner(null); await load(); closeEditor();
+}
+async function del(id){
+  if(readOnly) return alert("Read-only in this preview.");
+  setStatus("saving","deleting");
+  const r = await fetch(`${REST}?id=eq.${id}`,{ method:"DELETE", headers:HEAD });
+  if(!r.ok){ setStatus("ro","delete failed"); return; }
+  await load(); closeEditor();
+}
+
+/* ── occurrences ── */
+function occurrencesOn(ds){
+  const dow = DOW[(parse(ds).getDay()+6)%7], out = [];
+  for(const e of events){
+    if(e.dismissed) continue;
+    if(e.on_date){ if(e.on_date===ds) out.push(e); continue; }
+    if(!e.days || !e.days.includes(dow)) continue;
+    if(e.from_date && ds < e.from_date) continue;
+    if(e.to_date && ds > e.to_date) continue;
+    if(e.kind!=="break" && inBreak(ds)) continue;
+    out.push(e);
+  }
+  return out;
+}
+
+/* ── render ── */
+function render(){
+  const days = Array.from({length:7},(_,i)=>addDays(anchor,i));
+  const todayStr = iso(new Date());
+
+  document.getElementById("wklabel").textContent =
+    days[0].toLocaleDateString("en-US",{month:"short",day:"numeric"}) + " — " +
+    days[6].toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+
+  document.getElementById("dayhead").innerHTML = `<div class="corner"></div>` + days.map((d,i)=>{
+    const ds = iso(d);
+    return `<div class="dh ${ds===todayStr?"today":""} ${inBreak(ds)?"brk":""}">
+      <div class="dow">${DOWLBL[i]}</div><div class="num">${d.getDate()}</div></div>`;
+  }).join("");
+
+  const ad = document.getElementById("allday");
+  ad.innerHTML = `<div class="corner"></div>` + days.map(d=>{
+    const ds = iso(d);
+    const items = occurrencesOn(ds).filter(e=>e.all_day||!e.start_time);
+    return `<div class="adcol">` + items.map(e=>
+      `<div class="chip ${MATERIAL[e.kind]||"m-out"}" data-id="${e.id}">${esc(e.title)}</div>`).join("") + `</div>`;
+  }).join("");
+
+  let hours = `<div class="hours">`;
+  for(let h=H0;h<H1;h++){ const ap=h>=12?"PM":"AM", hh=h%12||12;
+    hours += `<div class="hr"><span>${h===H0?"":hh+ap}</span></div>`; }
+  hours += `</div>`;
+
+  const cols = days.map((d,i)=>{
+    const ds = iso(d);
+    const timed = occurrencesOn(ds).filter(e=>!e.all_day&&e.start_time);
+    const inner = layout(timed).map(({e,col,of})=>{
+      const s = mins(e.start_time), en = mins(e.end_time)||s+60;
+      const top = (s-H0*60)/60*PX, hgt = Math.max(30,(en-s)/60*PX-4);
+      const w = 100/of, left = col*w;
+      return `<div class="ev ${MATERIAL[e.kind]||"m-out"} ${hgt<66?"sh":""} ${e.id===selId?"sel":""}" data-id="${e.id}"
+        style="top:${top}px;height:${hgt}px;left:calc(${left}% + ${col?4:0}px);width:calc(${w}% - ${of>1?4:0}px)">
+        ${e.source==="assumed"?'<span class="flag">▲</span>':''}
+        <span class="kind">${esc(e.kind)}</span>
+        <b>${esc(e.title)}</b>
+        <span class="meta">${fmt(e.start_time)}${e.location?" · "+esc(e.location):""}</span></div>`;
+    }).join("");
+    return `<div class="daycol ${inBreak(ds)?"brk":""}" style="height:${(H1-H0)*PX}px">${inner}</div>`;
+  }).join("");
+
+  const g = document.getElementById("grid");
+  g.innerHTML = hours + cols;
+  g.querySelectorAll(".ev").forEach(n=>n.onclick=()=>openEditor(n.dataset.id));
+  ad.querySelectorAll(".chip").forEach(n=>n.onclick=()=>openEditor(n.dataset.id));
+}
+
+function layout(list){
+  const sorted = [...list].sort((a,b)=>mins(a.start_time)-mins(b.start_time));
+  const cols = [], out = [];
+  for(const e of sorted){
+    const s = mins(e.start_time), en = mins(e.end_time)||s+60;
+    let placed = false;
+    for(let i=0;i<cols.length;i++){ if(cols[i]<=s){ cols[i]=en; out.push({e,col:i}); placed=true; break; } }
+    if(!placed){ cols.push(en); out.push({e,col:cols.length-1}); }
+  }
+  return out.map(o=>({...o, of:cols.length}));
+}
+
+/* ── editor ── */
+const blank = () => ({ id:"new", title:"", kind:"study", location:"", days:[], start_time:"09:00",
+  end_time:"10:00", on_date:iso(anchor), from_date:null, to_date:null, all_day:false, notes:"", source:"josue" });
+
+function openEditor(id){
+  const e = id==="new" ? blank() : events.find(x=>String(x.id)===String(id));
+  if(!e) return;
+  selId = e.id; render();
+  const rec = !!(e.days && e.days.length);
+  const ed = document.getElementById("editor");
+  ed.classList.add("open");
+  ed.innerHTML = `<div class="card">
+    <h2>${id==="new"?"New":"Edit"}</h2>
+    <div class="f"><label>Title</label><input id="f-title" value="${esc(e.title)}"></div>
+    <div class="two">
+      <div class="f"><label>Kind</label><select id="f-kind">${KINDS.map(k=>`<option ${k===e.kind?"selected":""}>${k}</option>`).join("")}</select></div>
+      <div class="f"><label>Where</label><input id="f-loc" value="${esc(e.location)}"></div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="f-rec" ${rec?"checked":""}> Repeats weekly</label>
+    <div id="recbox" style="display:${rec?"block":"none"}">
+      <div class="f"><label>Days</label>
+        <div class="days">${DOW.map((d,i)=>`<button type="button" data-d="${d}" class="${(e.days||[]).includes(d)?"on":""}">${DOWLBL[i].slice(0,2)}</button>`).join("")}</div>
+      </div>
+      <div class="two">
+        <div class="f"><label>From</label><input type="date" id="f-from" value="${e.from_date||TERM.start}"></div>
+        <div class="f"><label>To</label><input type="date" id="f-to" value="${e.to_date||TERM.end}"></div>
+      </div>
+    </div>
+    <div id="onebox" style="display:${rec?"none":"block"}">
+      <div class="f"><label>Date</label><input type="date" id="f-date" value="${e.on_date||iso(anchor)}"></div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="f-allday" ${e.all_day?"checked":""}> All day</label>
+    <div class="two" id="timebox" style="display:${e.all_day?"none":"flex"}">
+      <div class="f"><label>Start</label><input type="time" id="f-start" value="${e.start_time||"09:00"}"></div>
+      <div class="f"><label>End</label><input type="time" id="f-end" value="${e.end_time||"10:00"}"></div>
+    </div>
+    <div class="f"><label>Notes</label><textarea id="f-notes">${esc(e.notes)}</textarea></div>
+    <div class="acts">
+      <button class="save" id="b-save">Save</button>
+      <button id="b-cancel">Cancel</button>
+      ${id==="new"?"":'<button class="del" id="b-del">Delete</button>'}
+    </div>
+    <div class="prov">Source · <b>${esc(e.source||"unknown")}</b>${e.source==="assumed"?" — I guessed this. Confirm it.":""}
+      ${e.updated_at?`<br>Updated ${new Date(e.updated_at).toLocaleDateString()}`:""}</div>
+  </div>`;
+
+  const days = new Set(e.days||[]);
+  ed.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{
+    const d=b.dataset.d; days.has(d)?days.delete(d):days.add(d); b.classList.toggle("on"); });
+  ed.querySelector("#f-rec").onchange = ev=>{
+    ed.querySelector("#recbox").style.display = ev.target.checked?"block":"none";
+    ed.querySelector("#onebox").style.display = ev.target.checked?"none":"block"; };
+  ed.querySelector("#f-allday").onchange = ev=>{
+    ed.querySelector("#timebox").style.display = ev.target.checked?"none":"flex"; };
+  ed.querySelector("#b-cancel").onclick = closeEditor;
+  const db = ed.querySelector("#b-del");
+  if(db) db.onclick = ()=>{ if(confirm("Delete this event?")) del(e.id); };
+  ed.querySelector("#b-save").onclick = ()=>{
+    const r = ed.querySelector("#f-rec").checked, a = ed.querySelector("#f-allday").checked;
+    save({ id:e.id,
+      title: ed.querySelector("#f-title").value.trim()||"Untitled",
+      kind: ed.querySelector("#f-kind").value,
+      location: ed.querySelector("#f-loc").value.trim()||null,
+      days: r ? DOW.filter(d=>days.has(d)) : null,
+      from_date: r ? (ed.querySelector("#f-from").value||null) : null,
+      to_date:   r ? (ed.querySelector("#f-to").value||null) : null,
+      on_date:   r ? null : (ed.querySelector("#f-date").value||null),
+      all_day: a,
+      start_time: a?null:ed.querySelector("#f-start").value,
+      end_time:   a?null:ed.querySelector("#f-end").value,
+      notes: ed.querySelector("#f-notes").value.trim()||null,
+      source: e.source==="assumed" ? "josue" : (e.source||"josue") });
+  };
+}
+function closeEditor(){ selId=null; document.getElementById("editor").classList.remove("open"); render(); }
+
+/* ── boot ── */
+document.getElementById("prev").onclick  = ()=>{ anchor=addDays(anchor,-7); render(); };
+document.getElementById("next").onclick  = ()=>{ anchor=addDays(anchor, 7); render(); };
+document.getElementById("today").onclick = ()=>{ anchor=startAnchor(); render(); };
+document.getElementById("add").onclick   = ()=>openEditor("new");
+document.getElementById("reload").onclick= load;
+function startAnchor(){
+  const now=new Date(), a=parse(TERM.start), b=parse(TERM.end);
+  return mondayOf(now<a?a:(now>b?b:now));
+}
+anchor = startAnchor();
+load();
+</script>
+</body>
+</html>
