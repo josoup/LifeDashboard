@@ -118,15 +118,54 @@ is fine — but `Supa.select` uses `select=*`, and SPEC.md calls out free-tier
 egress as something that already bit Hephaestus. Narrow the column lists when
 the row count stops being 28.
 
+## The two surfaces
+
+`RootView` owns the Today/Week switch and the editor sheet both surfaces open,
+which is why a block tapped in either place lands in the same editor.
+
+**WeekView** is Monday-anchored, seven columns, prev/today/next, with an all-day
+chip row above the grid and break weeks stepped back into `recess`. It opens
+clamped into the term, so out of season it shows week one rather than an empty
+grid five weeks out. The now-line is drawn only in today's column.
+
+**EventEditor** has every field the web editor has and writes through
+`Store.save`. Kind is eight chips rather than a menu, because those eight values
+are a CHECK constraint — showing all of them beats hiding them behind a control
+that can also produce a ninth.
+
+Shared so the two grids can't drift: `DayGrid` (the same 8 / 21 / 56 as the
+HTML's `H0` / `H1` / `PX`), `DayLayout`, `HourGutter`, `GridLines`, `NowLine`,
+`DayColumn`, `EventBlock`.
+
+One deliberate difference from the HTML: `DayLayout` clusters overlapping events
+before packing them into columns. The web version widths every block by the
+*day's* total column count, so a single 8am collision narrows an unrelated 7pm
+block to half width.
+
+### Three things the schema forced
+
+- **`cal_events.updated_by` is `NOT NULL DEFAULT 'claude'`.** A row written
+  without it is filed as machine work, so `CalEvent` carries `updatedBy` and
+  `Store.save` stamps it. Provenance being mandatory is principle 1; attributing
+  hand edits to Claude would quietly break it.
+- **`one_shape` is satisfied by an empty array.** The check is `days IS NOT NULL
+  OR on_date IS NOT NULL`, so a weekly event with no days ticked saves cleanly
+  and then never renders on any day. The editor refuses it.
+- **`touch_cal_events` owns `updated_at` on UPDATE**, so the client stops
+  sending back the value it decoded.
+
+The editor also blocks an end time at or before the start, which would otherwise
+clamp to a 30pt block that lies about its length.
+
 ## Still open, in the handoff's own order
 
 1. ~~Create the Xcode project~~ and ~~get it compiling~~ — both done. Fonts and
    a first run against live data remain.
-2. **Replace the anon RLS policy with real auth.** Unchanged and still the
+2. ~~Week view + the event editor~~ — done. Compiles; never run.
+3. **Replace the anon RLS policy with real auth.** Unchanged and still the
    highest-priority non-feature work. Every table is `using (true)` to `anon`.
    Note this breaks `semester-calendar.html` at the same time — it authenticates
    with the same publishable key — so the two have to move together.
-3. Week view + event editor (parity with the HTML file).
 4. Syllabus intake. `deliverables` is still **0 rows**; nothing downstream of it
    can be tested until syllabi exist.
 5. Review queue UI, then email extraction.
