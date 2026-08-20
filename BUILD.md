@@ -2,11 +2,16 @@
 
 The `.xcodeproj` now exists. Open `LifeDashboard.xcodeproj` and press Run.
 
-**It has never been opened in Xcode.** It was hand-authored on Linux, so the
-structure is validated (23 objects, no duplicate or dangling ids, balanced
-delimiters, plists and scheme parse) but not *opened*. If Xcode complains the
-project is damaged, that's this file's fault, not yours — the fix is almost
-always a missing object reference in `project.pbxproj`.
+**It compiles.** The project was hand-authored on Linux without Xcode, so this
+was the open question — it's now answered by CI rather than asserted. Run
+[32408777767](https://github.com/josoup/Hephaestus/actions/runs/32408777767)
+on `macos-15` / Xcode 16.4 built **both platforms clean on the first attempt**:
+all six source files through `SwiftCompile`, linked, `** BUILD SUCCEEDED **`.
+
+So the Swift in this folder — which the handoff correctly warned had never been
+through a compiler — is no longer an unknown. What has *not* happened is a
+human opening the project in the Xcode UI or running the app against live data.
+Nothing has rendered a pixel yet.
 
 ## What the project is
 
@@ -85,14 +90,15 @@ both continued a modifier chain (`.defaultSize`) *and* opened a new statement
 private `mainWindow` property where each platform branch resolves `some Scene`
 on its own. Behaviour is identical.
 
-Everything else is as handed off. The rest of the Swift was read against the
-live schema rather than compiled — see below.
+Everything else is as handed off, and everything else compiled unchanged.
 
-## Checked against the live schema, not the compiler
+## Checked against the live schema
 
-There is no Swift toolchain here, so the models were verified against
-`vafufoksbubesiygmyri` directly instead. Every `CodingKey` in `CalEvent`,
-`Course` and `Deliverable` maps to a real column of a compatible type.
+Compiling proves the types agree with each other, not that they agree with the
+database — a `CodingKey` pointing at a column that doesn't exist compiles
+perfectly and fails at runtime. So the models were also read against
+`vafufoksbubesiygmyri` directly. Every `CodingKey` in `CalEvent`, `Course` and
+`Deliverable` maps to a real column of a compatible type.
 
 Two findings worth recording:
 
@@ -114,7 +120,8 @@ the row count stops being 28.
 
 ## Still open, in the handoff's own order
 
-1. ~~Create the Xcode project~~ — done here. Fonts and a first compile remain.
+1. ~~Create the Xcode project~~ and ~~get it compiling~~ — both done. Fonts and
+   a first run against live data remain.
 2. **Replace the anon RLS policy with real auth.** Unchanged and still the
    highest-priority non-feature work. Every table is `using (true)` to `anon`.
    Note this breaks `semester-calendar.html` at the same time — it authenticates

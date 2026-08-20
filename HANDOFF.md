@@ -9,9 +9,12 @@ are the way they are.
 ## The blocker, and it is the only one that matters right now
 
 > **Update, 2026-08-20 (later):** the `.xcodeproj` now exists — hand-authored,
-> checked in, never opened in Xcode. See **`BUILD.md`**, which supersedes steps
-> 1–7 below. Only the fonts step still needs a human at a Mac. The section is
-> kept for the record.
+> checked in, and **compiling clean on both iOS and macOS in CI**. See
+> **`BUILD.md`**, which supersedes steps 1–7 below. Only the fonts step still
+> needs a human at a Mac. The section is kept for the record.
+>
+> That also settles "none of this Swift has ever been compiled" further down:
+> it has now, and it needed exactly one fix (the scene-builder `#if`).
 
 **There is no `.xcodeproj`.** The Swift files were opened as a plain folder in Xcode,
 which shows the code but has no target, no scheme, and nothing to build. Step one is
