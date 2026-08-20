@@ -56,12 +56,28 @@ final class Store {
 
     // MARK: - Write
 
+    /// Who edits from this app. `cal_events.updated_by` defaults to 'claude',
+    /// so without stamping this every hand edit would be filed as machine work.
+    static let author = "josue"
+
     func save(_ event: CalEvent) async {
+        var row = event
+        row.updatedBy = Self.author
+        // Editing a guess is how a guess gets confirmed — the same promotion the
+        // web editor does. After this the ▲ is gone, because it's yours now.
+        if row.source == "assumed" { row.source = Self.author }
+        // `touch_cal_events` owns updated_at on UPDATE and the column default
+        // owns it on INSERT. Sending the value we decoded would be noise at best.
+        row.updatedAt = nil
+
+        // A stale error from an earlier poll would otherwise read as this
+        // save failing, and the editor would refuse to close.
+        error = nil
         do {
-            if let id = event.id {
-                _ = try await Supa.update("cal_events", id: id, event)
+            if let id = row.id {
+                _ = try await Supa.update("cal_events", id: id, row)
             } else {
-                _ = try await Supa.insert("cal_events", event)
+                _ = try await Supa.insert("cal_events", row)
             }
             await load()
         } catch { self.error = error.localizedDescription }
@@ -69,6 +85,7 @@ final class Store {
 
     func delete(_ event: CalEvent) async {
         guard let id = event.id else { return }
+        error = nil
         do { try await Supa.delete("cal_events", id: id); await load() }
         catch { self.error = error.localizedDescription }
     }
@@ -87,6 +104,12 @@ final class Store {
 
     func allDay(on day: Date) -> [CalEvent] {
         events(on: day).filter { $0.allDay || $0.startMinutes == nil }
+    }
+
+    /// Monday-anchored week containing `day`.
+    func week(of day: Date, calendar: Calendar = .current) -> [Date] {
+        let monday = DateKey.monday(of: day, calendar: calendar)
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
     }
 
     /// The single line the menu bar shows.

@@ -29,7 +29,7 @@ struct LifeDashboardApp: App {
     /// statement. Each branch resolves `some Scene` independently.
     private var mainWindow: some Scene {
         let window = WindowGroup {
-            TodayView()
+            RootView()
                 .environment(store)
                 .preferredColorScheme(.dark)
                 .tint(Ink.canvas)

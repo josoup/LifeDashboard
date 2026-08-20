@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 // MARK: - Rows
 
@@ -19,12 +20,16 @@ struct CalEvent: Codable, Identifiable, Hashable, Sendable {
     var dismissed: Bool
     var courseId: UUID?
     var updatedAt: Date?
+    /// `cal_events.updated_by` is NOT NULL DEFAULT 'claude', so a row written
+    /// without this field is attributed to the machine. Store.save stamps it.
+    var updatedBy: String?
 
     enum CodingKeys: String, CodingKey {
         case id, title, kind, location, days, notes, source, dismissed
         case fromDate = "from_date", toDate = "to_date", onDate = "on_date"
         case allDay = "all_day", startTime = "start_time", endTime = "end_time"
         case courseId = "course_id", updatedAt = "updated_at"
+        case updatedBy = "updated_by"
     }
 
     var isRecurring: Bool { !(days ?? []).isEmpty }
@@ -54,6 +59,22 @@ struct CalEvent: Codable, Identifiable, Hashable, Sendable {
         if kind != "break" && Term.isBreak(ds) { return false }   // classes don't meet over break
         return true
     }
+
+    /// A new one-off on `day`, shaped to satisfy the `one_shape` check.
+    static func blank(on day: Date) -> CalEvent {
+        CalEvent(id: nil, title: "", kind: "study", location: nil,
+                 days: nil, fromDate: nil, toDate: nil, onDate: DateKey.string(day),
+                 allDay: false, startTime: "09:00", endTime: "10:00",
+                 notes: nil, source: "josue", dismissed: false,
+                 courseId: nil, updatedAt: nil, updatedBy: nil)
+    }
+}
+
+/// The eight values `cal_events_kind_check` permits. Anything else is a 400
+/// from PostgREST, so the editor picks from this list rather than free text.
+enum EventKind {
+    static let all = ["class", "practice", "study", "meeting",
+                      "project", "admin", "deadline", "break"]
 }
 
 struct Course: Codable, Identifiable, Hashable, Sendable {
@@ -147,5 +168,104 @@ enum DateKey {
         let w = calendar.component(.weekday, from: d)
         let back = (w + 5) % 7
         return calendar.date(byAdding: .day, value: -back, to: calendar.startOfDay(for: d)) ?? d
+    }
+}
+
+
+// MARK: - Day grid
+
+/// Shared by the day timeline and the week grid so the two can't drift.
+/// Same numbers as `H0`, `H1`, `PX` in semester-calendar.html.
+enum DayGrid {
+    static let startHour = 8
+    static let endHour = 21
+    static var height: CGFloat { CGFloat(endHour - startHour) * Metric.hourHeight }
+
+    static func offset(forMinute m: Int) -> CGFloat {
+        CGFloat(m - startHour * 60) / 60 * Metric.hourHeight
+    }
+
+    static func label(_ h: Int) -> String {
+        "\(h % 12 == 0 ? 12 : h % 12)\(h >= 12 ? "PM" : "AM")"
+    }
+
+    /// 12-hour clock for a minutes-since-midnight value: 570 -> "9:30AM".
+    static func clock(_ m: Int) -> String {
+        let h = m / 60, mm = m % 60
+        let hh = h % 12 == 0 ? 12 : h % 12
+        let ampm = h >= 12 ? "PM" : "AM"
+        return mm == 0 ? "\(hh)\(ampm)" : "\(hh):\(String(format: "%02d", mm))\(ampm)"
+    }
+}
+
+/// Side-by-side placement for events that overlap.
+enum DayLayout {
+    struct Slot: Hashable {
+        let event: CalEvent
+        let column: Int
+        let columns: Int
+    }
+
+    /// Greedy column packing, applied per cluster of transitively-overlapping
+    /// events. The web version widths every block by the *day's* total column
+    /// count, so a single 8am collision narrows an unrelated 7pm block to half
+    /// width. Clustering keeps the narrowing local to events that actually
+    /// collide, which is the only visible difference from the HTML.
+    static func slots(for events: [CalEvent]) -> [Slot] {
+        let sorted = events.sorted {
+            let a = $0.startMinutes ?? 0, b = $1.startMinutes ?? 0
+            if a != b { return a < b }
+            return ($0.endMinutes ?? 0) < ($1.endMinutes ?? 0)
+        }
+
+        var out: [Slot] = []
+        var cluster: [CalEvent] = []
+        var clusterEnd = Int.min
+
+        func flush() {
+            guard !cluster.isEmpty else { return }
+            var colEnds: [Int] = []
+            var placed: [(CalEvent, Int)] = []
+            for e in cluster {
+                let s = e.startMinutes ?? 0
+                let x = e.endMinutes ?? (s + 60)
+                if let i = colEnds.firstIndex(where: { $0 <= s }) {
+                    colEnds[i] = x
+                    placed.append((e, i))
+                } else {
+                    colEnds.append(x)
+                    placed.append((e, colEnds.count - 1))
+                }
+            }
+            let n = colEnds.count
+            out += placed.map { Slot(event: $0.0, column: $0.1, columns: n) }
+            cluster.removeAll()
+            clusterEnd = Int.min
+        }
+
+        for e in sorted {
+            let s = e.startMinutes ?? 0
+            let x = e.endMinutes ?? (s + 60)
+            if !cluster.isEmpty && s >= clusterEnd { flush() }
+            cluster.append(e)
+            clusterEnd = max(clusterEnd, x)
+        }
+        flush()
+        return out
+    }
+}
+
+enum TimeKey {
+    /// "08:30" — what Postgres `time` wants, and what the web editor sends.
+    static func string(_ d: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.hour, .minute], from: d)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
+    /// Parses "08:30" or "08:30:00" onto today's date, for a DatePicker to bind to.
+    static func date(_ t: String?, fallback: Int, calendar: Calendar = .current) -> Date {
+        let m = CalEvent.minutes(from: t) ?? fallback
+        let base = calendar.startOfDay(for: Date())
+        return calendar.date(byAdding: .minute, value: m, to: base) ?? base
     }
 }
