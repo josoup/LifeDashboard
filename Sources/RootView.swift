@@ -59,7 +59,7 @@ struct RootView: View {
         }
         .padding(.horizontal, Metric.margin)
         .padding(.top, Metric.base)
-        .background(Ink.recess.ignoresSafeArea(edges: .bottom))
+        .background { Ink.recess.ignoresSafeArea(edges: .bottom) }
     }
 }
 

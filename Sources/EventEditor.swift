@@ -40,47 +40,11 @@ struct EventEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metric.base * 1.5) {
                     title
-                    field("Title") {
-                        PlateField(text: $draft.title, placeholder: "Untitled")
-                    }
-                    field("Kind") { kindPicker }
-                    field("Where") {
-                        PlateField(text: Binding($draft.location, replacingNilWith: ""),
-                                   placeholder: "Room, building, campus")
-                    }
-
-                    SwitchRow(label: "Repeats weekly", isOn: $repeats)
-                    if repeats {
-                        field("Days") { dayPicker }
-                        HStack(spacing: Metric.gutter) {
-                            field("From") { DateField(date: $fromDate) }
-                            field("To") { DateField(date: $toDate) }
-                        }
-                    } else {
-                        field("Date") { DateField(date: $onDate) }
-                    }
-
-                    SwitchRow(label: "All day", isOn: $draft.allDay)
-                    if !draft.allDay {
-                        HStack(spacing: Metric.gutter) {
-                            field("Start") { TimeField(date: $start) }
-                            field("End") { TimeField(date: $end) }
-                        }
-                    }
-
-                    field("Notes") {
-                        PlateField(text: Binding($draft.notes, replacingNilWith: ""),
-                                   placeholder: "", multiline: true)
-                    }
-
-                    if let problem {
-                        Text(problem.uppercased())
-                            .font(.mono(9, weight: .semibold))
-                            .tracking(0.6)
-                            .foregroundStyle(Ink.canvas)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
+                    identity
+                    schedule
+                    timing
+                    notes
+                    complaint
                     actions
                     provenance
                 }
@@ -91,6 +55,60 @@ struct EventEditor: View {
     }
 
     // MARK: Pieces
+
+    // The form in four sections: what it is, when it repeats, what time it
+    // runs, and the free text. Grouping is for reading, not for the compiler —
+    // ViewBuilder's buildPartialBlock means a flat list would compile too.
+    @ViewBuilder private var identity: some View {
+        field("Title") {
+            PlateField(text: $draft.title, placeholder: "Untitled")
+        }
+        field("Kind") { kindPicker }
+        field("Where") {
+            PlateField(text: Binding($draft.location, replacingNilWith: ""),
+                       placeholder: "Room, building, campus")
+        }
+    }
+
+    @ViewBuilder private var schedule: some View {
+        SwitchRow(label: "Repeats weekly", isOn: $repeats)
+        if repeats {
+            field("Days") { dayPicker }
+            HStack(spacing: Metric.gutter) {
+                field("From") { DateField(date: $fromDate) }
+                field("To") { DateField(date: $toDate) }
+            }
+        } else {
+            field("Date") { DateField(date: $onDate) }
+        }
+    }
+
+    @ViewBuilder private var timing: some View {
+        SwitchRow(label: "All day", isOn: $draft.allDay)
+        if !draft.allDay {
+            HStack(spacing: Metric.gutter) {
+                field("Start") { TimeField(date: $start) }
+                field("End") { TimeField(date: $end) }
+            }
+        }
+    }
+
+    private var notes: some View {
+        field("Notes") {
+            PlateField(text: Binding($draft.notes, replacingNilWith: ""),
+                       placeholder: "", multiline: true)
+        }
+    }
+
+    @ViewBuilder private var complaint: some View {
+        if let problem {
+            Text(problem.uppercased())
+                .font(.mono(9, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(Ink.canvas)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 
     private var title: some View {
         DisplayText(text: isNew ? "New" : "Edit", size: 32)
