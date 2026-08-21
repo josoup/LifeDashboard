@@ -22,13 +22,14 @@ struct Extraction: Codable, Identifiable, Hashable, Sendable {
         case createdAt = "created_at"
     }
 
-    /// Where approving sends it. Nil for task / fact / idea — no table exists,
-    /// so the extraction row IS the record, and for `change`, which edits a row
-    /// that already exists rather than creating one.
+    /// Where approving sends it. Nil for fact / idea — no table exists, so the
+    /// extraction row IS the record — and for `change`, which edits a row that
+    /// already exists rather than creating one.
     var destination: String? {
         switch type {
         case "commitment":  return "cal_events"
         case "deliverable": return "deliverables"
+        case "task":        return "tasks"
         case "opportunity": return "opportunities"
         case "person":      return "people"
         default:            return nil
@@ -98,6 +99,10 @@ struct Commit: Codable, Hashable, Sendable {
     var owed: String?
     var lastContact: String?
 
+    /// Who a task is owed to, by name — resolved to tasks.person_id at approve
+    /// time. `owed` above is the mirror: what a person is owed by you.
+    var owedTo: String?
+
     var targetTable: String?
     var targetTitle: String?
     var setField: String?
@@ -110,7 +115,8 @@ struct Commit: Codable, Hashable, Sendable {
         case allDay = "all_day", startTime = "start_time", endTime = "end_time"
         case courseCode = "course_code", dueAt = "due_at", estHours = "est_hours"
         case opensOn = "opens_on", closesOn = "closes_on", happensOn = "happens_on"
-        case lastContact = "last_contact", targetTable = "target_table"
+        case lastContact = "last_contact", owedTo = "owed_to"
+        case targetTable = "target_table"
         case targetTitle = "target_title", setField = "set_field", setValue = "set_value"
     }
 
@@ -118,6 +124,7 @@ struct Commit: Codable, Hashable, Sendable {
     var summary: String {
         var bits: [String] = []
         if let courseCode { bits.append(courseCode) }
+        if let owedTo { bits.append("→ " + owedTo) }
         if let dueAt { bits.append("due " + String(dueAt.prefix(10))) }
         if let onDate { bits.append(onDate) }
         if let days, !days.isEmpty { bits.append(days.joined(separator: "/")) }

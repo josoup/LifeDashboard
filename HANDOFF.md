@@ -59,6 +59,9 @@ It was restored from a paused state on 2026-08-20.
 - URL: `https://vafufoksbubesiygmyri.supabase.co`
 - Publishable key: `sb_publishable_AEEkro90LGjxR2FEyYkd5A_fas6enBj`
 - 26 tables in `public`. Two views: `v_upcoming_deliverables`, `v_live_conflicts`.
+  > **Update, 2026-08-21:** now **22 tables** — the five vault tables were
+  > dropped and `tasks` was added. The schema lives in `supabase/migrations/`
+  > now; see `supabase/README.md`.
 - `cal_events` holds **28 real rows** — Josue's actual Fall 2026 schedule.
 - `courses` holds his four real courses; all five class blocks in `cal_events` are
   linked to them via `course_id`.
@@ -85,7 +88,7 @@ same project and are unrelated to these tables.
 
 | Thing | State |
 |---|---|
-| Supabase schema (26 tables, 2 views) | **Deployed and seeded** |
+| Supabase schema (22 tables, 2 views) | **Deployed, seeded, and in migrations** |
 | `semester-calendar.html` | **Working.** Reads/writes `cal_events` over PostgREST. Open locally — it can't reach Supabase from a sandboxed preview |
 | `Sources/*.swift` (6 files) | Written, patched, **never compiled** |
 | `.xcodeproj` | **Does not exist** |

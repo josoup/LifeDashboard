@@ -17,11 +17,13 @@ export const DESTINATION: Record<ExtractionType, string | null> = {
   deliverable: "deliverables",
   opportunity: "opportunities",
   person: "people",
+  task: "tasks",
   change: null,   // modifies a row that already exists; see `target_*` below
-  // No table exists for these three. They stay in `extractions` as the record
+  // No table exists for these two. They stay in `extractions` as the record
   // itself — approved, committed_table null, still carrying source_id and
   // full provenance. SPEC wants facts "findable later", and this is findable.
-  task: null,
+  // Neither is actionable, which is why leaving them here is safe: the review
+  // queue must not double as a to-do list.
   fact: null,
   idea: null,
 };
@@ -67,6 +69,9 @@ export interface Commit {
   context?: string;
   owed?: string;
   last_contact?: string;
+  // tasks — who the action is owed to, by name. Resolved to tasks.person_id at
+  // approve time; `owed` above is the mirror field on a person.
+  owed_to?: string;
   // change — one field, one row, per proposal. Keeps a change reviewable at a
   // glance instead of being a diff you have to reason about.
   target_table?: string;
@@ -104,7 +109,7 @@ export const COMMIT_FIELDS: (keyof Commit)[] = [
   "days", "from_date", "to_date", "on_date", "all_day", "start_time", "end_time",
   "course_code", "due_at", "weight", "est_hours", "concepts",
   "opens_on", "closes_on", "happens_on",
-  "name", "email", "role", "org", "context", "owed", "last_contact",
+  "name", "email", "role", "org", "context", "owed", "last_contact", "owed_to",
   "target_table", "target_title", "set_field", "set_value",
 ];
 
@@ -119,7 +124,9 @@ export const ALLOWED: Record<ExtractionType, (keyof Commit)[]> = {
                 "closes_on", "happens_on"],
   person: ["name", "email", "role", "org", "context", "owed", "last_contact"],
   change: ["target_table", "target_title", "set_field", "set_value"],
-  task: ["title", "notes"],
+  // A task may carry a deadline and a course without becoming a deliverable —
+  // what makes it a task is that no course or project OWNS it as graded work.
+  task: ["title", "notes", "due_at", "owed_to", "course_code"],
   fact: ["title", "notes"],
   idea: ["title", "notes", "url"],
 };
@@ -161,6 +168,13 @@ export function validate(p: Proposal): string[] {
   // one_shape: a recurring cal_event with no days renders on no day at all.
   if (p.type === "commitment" && !p.commit.on_date && !(p.commit.days?.length))
     bad.push("commitment has neither on_date nor days");
+  // owner_present on deliverables requires a course_id or a project_id, and
+  // course_code is the only one of those the model can name. A deliverable
+  // without it is uncommittable, and what it describes is a task — so this is
+  // where the task/deliverable line actually gets drawn, by the schema rather
+  // than by taste.
+  if (p.type === "deliverable" && !p.commit.course_code?.trim())
+    bad.push("deliverable has no course_code — it cannot satisfy owner_present; propose a task");
   return bad;
 }
 

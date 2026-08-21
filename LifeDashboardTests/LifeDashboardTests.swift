@@ -331,9 +331,15 @@ struct Extractions {
         #expect(q.contains("24 September"))
     }
 
-    /// Three of the eight types have no destination table. That is by design —
-    /// the extraction row is the record — but it has to be explicit, or approve
-    /// tries to insert into a table that isn't there.
+    /// Two of the eight types have no destination table, and `change` edits a
+    /// row instead of inserting one. That is by design — the extraction row is
+    /// the record — but it has to be explicit, or approve tries to insert into
+    /// a table that isn't there.
+    ///
+    /// `task` used to be in that bucket. It is not any more: an approved task
+    /// is actionable, and leaving actionable rows in the queue makes the queue
+    /// a to-do list. `fact` and `idea` stay because neither is something you
+    /// can do.
     @Test("types map to the right destination, including the empty ones")
     func destinations() throws {
         func dest(_ t: String) -> String? {
@@ -341,12 +347,27 @@ struct Extractions {
         }
         #expect(dest("commitment") == "cal_events")
         #expect(dest("deliverable") == "deliverables")
+        #expect(dest("task") == "tasks")
         #expect(dest("opportunity") == "opportunities")
         #expect(dest("person") == "people")
-        #expect(dest("task") == nil)
         #expect(dest("fact") == nil)
         #expect(dest("idea") == nil)
         #expect(dest("change") == nil)
+        // An unknown type must not silently pick a table.
+        #expect(dest("nonsense") == nil)
+    }
+
+    /// owed_to is the field the tasks table added, and it is the one a task
+    /// most needs on screen: a task with no owed-to is just a note.
+    @Test("owed_to decodes and reaches the summary line")
+    func owedTo() throws {
+        var e = try decoded()
+        e.payload.commit.owedTo = "Dr. Chen"
+        #expect(e.payload.commit.summary.contains("Dr. Chen"))
+
+        let back = try Supa.decoder.decode(
+            Extraction.self, from: try Supa.encoder.encode(e))
+        #expect(back.payload.commit.owedTo == "Dr. Chen")
     }
 
     @Test("the summary line says what approving would do")

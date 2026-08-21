@@ -59,31 +59,50 @@ field was read verbatim — don't pad it and don't omit it.
 | `deliverable` | `deliverables` (+ `deliverable_concepts` from `commit.concepts`) |
 | `opportunity` | `opportunities` |
 | `person` | `people` |
+| `task` | `tasks` |
 | `change` | edits an existing row — no insert |
-| `task` `fact` `idea` | **nothing — see below** |
+| `fact` `idea` | **nothing — see below** |
 
-### The three types with no table
+### `task` vs `deliverable`
 
-`task`, `fact` and `idea` are in SPEC's taxonomy and in the `extractions_type_check`
-constraint, but no table exists for any of them.
+Both are work you owe. The line between them is drawn by the schema, not by
+taste: `deliverables.owner_present` is a CHECK demanding a `course_id` or a
+`project_id`, and `course_code` is the only one of the two the model is able to
+name. So:
+
+- work a course or project **owns** — graded, weighted, on a syllabus →
+  `deliverable`
+- everything else you owe → `task`
+
+`validate()` enforces exactly this: a `deliverable` with no `course_code` is
+rejected, because it could never satisfy `owner_present` at approve time. The
+message tells the caller to propose a task instead.
+
+A task may still carry a `due_at` and a `course_code`. SPEC calls a task "an
+undated action you owe someone", and undated is the common shape, but throwing
+away a deadline the source actually stated ("reply by Friday") loses
+information the sweep wants. `tasks.due_at` is nullable for that reason —
+undated is the default, not a requirement. `tasks.course_id` likewise attaches
+a task to a course without claiming the course owns it as graded work.
+
+`owed_to` names the person, because a task with no one on the other end of it
+is just a note. The queue resolves the name to `tasks.person_id` at approve
+time, the same way `course_code` resolves to a `course_id` — the model never
+emits an id.
+
+### The two types with no table
+
+`fact` and `idea` are in SPEC's taxonomy and in `extractions_type_check`, but no
+table exists for either, and none should.
 
 They stay in `extractions`: approved, `committed_table` null, still carrying
-`source_id` and full provenance. For `fact` and `idea` this is a fine permanent
-home — SPEC wants facts "findable later", and an indexed table with a jsonb
-payload is findable.
+`source_id` and full provenance. SPEC wants facts "findable later", and an
+indexed table with a jsonb payload is findable.
 
-**`task` is the uncomfortable one.** SPEC calls it "an undated action you owe
-someone", which is actionable, and leaving actionable items in the review queue
-means the queue doubles as a to-do list — exactly the kind of thing that makes a
-sweep slow and therefore makes the sweep stop happening. Options, none taken
-yet:
-
-- add a `tasks` table (cleanest, additive, ~6 columns)
-- fold tasks into `deliverables` — blocked today by the `owner_present` CHECK,
-  which demands a `course_id` or `project_id`
-- leave them in `extractions` and accept the queue as a to-do list
-
-This needs a decision before email intake starts producing tasks in volume.
+This is safe precisely because neither is actionable. `task` used to sit in
+this bucket too, and that was the problem: leaving actionable rows in the queue
+makes the queue double as a to-do list, which makes the sweep slow, which makes
+the sweep stop happening. Nothing you can *do* stays in `extractions`.
 
 ## Validation
 
@@ -91,8 +110,9 @@ This needs a decision before email intake starts producing tasks in volume.
 it gets there: unknown types, confidence outside 0–1, missing evidence, commit
 fields illegal for the type, uuid-shaped values, `assumed` naming a field that
 isn't in `commit`, kinds failing `cal_events_kind_check` /
-`deliverables_kind_check`, and a `commitment` with neither `on_date` nor `days`
-— which would satisfy `one_shape` and then render on no day at all.
+`deliverables_kind_check`, a `commitment` with neither `on_date` nor `days`
+— which would satisfy `one_shape` and then render on no day at all — and a
+`deliverable` with no `course_code`, which could never satisfy `owner_present`.
 
 Deterministic checks first, model second.
 

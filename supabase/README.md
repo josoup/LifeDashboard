@@ -36,11 +36,13 @@ file offline at the same moment unless that gets a sign-in too.
 **~~Six tables aren't the dashboard's.~~ Resolved 2026-08-21.** The vault system
 (`vaults`, `vault_members`, `vault_files`, `notes`, `locks`) was dropped in
 `20260821120000_drop_vault_system.sql`. All five were empty, so nothing was
-lost, and this project is now the Life Dashboard's alone: **21 tables, 21
-policies, one function.**
+lost, and this project is now the Life Dashboard's alone: 21 tables, 21
+policies, one function. `20260821130000_add_tasks.sql` then added `tasks`,
+giving the current **22 tables, 22 policies, one function**.
 
-The baseline still creates them — history is history, and a fresh database
-replays both migrations to the same end state. Read the two together.
+The baseline still creates the vault tables — history is history, and a fresh
+database replays all three migrations to the same end state. Read them in order;
+no single file describes the schema.
 
 A genuinely separate Supabase project was considered and rejected: the free tier
 caps at two and both slots are in use (the other is Hephaestus production), so it
