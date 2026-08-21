@@ -259,3 +259,118 @@ struct Timestamps {
         #expect(abs(again.at.timeIntervalSince1970 - row.at.timeIntervalSince1970) < 0.0005)
     }
 }
+
+// MARK: - The extractions contract
+
+@Suite("Extractions contract")
+struct Extractions {
+    /// Shaped exactly as an intake would write it — the row, with type and
+    /// confidence as columns and the rest inside payload.
+    static let row = """
+    {
+      "id": "3f1b6a2e-0c44-4f8a-9c1d-8e2b5a7d9f10",
+      "source_id": "8a2c1d4e-5f60-4718-9b3a-2c4d6e8f0a12",
+      "type": "deliverable",
+      "confidence": 0.82,
+      "status": "pending",
+      "committed_table": null,
+      "committed_id": null,
+      "reviewed_at": null,
+      "created_at": "2026-08-21T07:56:00.063797+00:00",
+      "payload": {
+        "v": 1,
+        "title": "Problem Set 3",
+        "detail": "Weighted 10% of the final grade.",
+        "evidence": {
+          "quote": "Problem Set 3 — due Thursday, 24 September, 11:59pm (10%)",
+          "page": 2
+        },
+        "assumed": ["est_hours"],
+        "commit": {
+          "title": "Problem Set 3",
+          "kind": "problem_set",
+          "course_code": "MATH H215A",
+          "due_at": "2026-09-24T23:59:00+00:00",
+          "weight": 10,
+          "est_hours": 4,
+          "concepts": ["eigenvalues", "diagonalisation"]
+        }
+      }
+    }
+    """
+
+    private func decoded() throws -> Extraction {
+        try Supa.decoder.decode(Extraction.self, from: Data(Self.row.utf8))
+    }
+
+    @Test("a realistic proposal decodes end to end")
+    func decodes() throws {
+        let e = try decoded()
+        #expect(e.type == "deliverable")
+        #expect(e.confidence == 0.82)
+        #expect(e.isPending)
+        #expect(e.payload.commit.courseCode == "MATH H215A")
+        #expect(e.payload.commit.concepts == ["eigenvalues", "diagonalisation"])
+        #expect(e.payload.evidence.page == 2)
+    }
+
+    /// The whole point of `assumed`. est_hours was inferred; weight was read.
+    /// If this ever stops working, guesses start rendering as fact.
+    @Test("inferred fields are distinguishable from read ones")
+    func assumedMarking() throws {
+        let p = try decoded().payload
+        #expect(p.inferred("est_hours"))
+        #expect(!p.inferred("weight"))
+        #expect(!p.inferred("due_at"))
+    }
+
+    @Test("evidence is a verbatim span, not a paraphrase")
+    func evidenceIsQuoted() throws {
+        let q = try decoded().payload.evidence.quote
+        #expect(q.contains("Problem Set 3"))
+        #expect(q.contains("24 September"))
+    }
+
+    /// Three of the eight types have no destination table. That is by design —
+    /// the extraction row is the record — but it has to be explicit, or approve
+    /// tries to insert into a table that isn't there.
+    @Test("types map to the right destination, including the empty ones")
+    func destinations() throws {
+        func dest(_ t: String) -> String? {
+            var e = try! decoded(); e.type = t; return e.destination
+        }
+        #expect(dest("commitment") == "cal_events")
+        #expect(dest("deliverable") == "deliverables")
+        #expect(dest("opportunity") == "opportunities")
+        #expect(dest("person") == "people")
+        #expect(dest("task") == nil)
+        #expect(dest("fact") == nil)
+        #expect(dest("idea") == nil)
+        #expect(dest("change") == nil)
+    }
+
+    @Test("the summary line says what approving would do")
+    func summary() throws {
+        let s = try decoded().payload.commit.summary
+        #expect(s.contains("MATH H215A"))
+        #expect(s.contains("due 2026-09-24"))
+        #expect(s.contains("4h"))
+    }
+
+    @Test("a payload survives a round trip")
+    func roundTrip() throws {
+        let original = try decoded()
+        let back = try Supa.decoder.decode(
+            Extraction.self, from: try Supa.encoder.encode(original))
+        #expect(back.payload == original.payload)
+        #expect(back.type == original.type)
+    }
+
+    /// The model must never emit an id. A uuid in course_code means it invented
+    /// one, and the row would point at nothing.
+    @Test("courses are named, not identified")
+    func noUUIDs() throws {
+        let code = try #require(decoded().payload.commit.courseCode)
+        #expect(!code.contains("-") || code.split(separator: "-").count < 5)
+    }
+}
