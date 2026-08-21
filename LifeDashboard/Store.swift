@@ -74,18 +74,9 @@ final class Store {
     /// outranks the task that owes them, so by the time the task is approved
     /// the person exists and `owed_to` resolves to a real row instead of null.
     ///
-    /// This reaches past the `Supa` facade on purpose — filtering and ordering
-    /// is exactly what `client` is exposed for.
     func loadQueue() async {
         do {
-            queue = try await Supa.client
-                .from("extractions")
-                .select()
-                .eq("status", value: "pending")
-                .order("confidence", ascending: false, nullsFirst: false)
-                .order("created_at", ascending: true)
-                .execute()
-                .value
+            queue = try await Supa.pendingExtractions()
             error = nil
         } catch {
             self.error = error.localizedDescription

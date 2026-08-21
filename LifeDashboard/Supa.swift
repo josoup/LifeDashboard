@@ -44,6 +44,25 @@ enum Supa {
             .execute()
     }
 
+    /// The pending review queue, best-first.
+    ///
+    /// This gets a name of its own rather than another parameter on `select`
+    /// because the ordering *is* the design: confidence sorts the sweep and
+    /// never gates it, so a low-confidence proposal is still seen, just seen
+    /// last. That is worth stating once here rather than spelling out at every
+    /// call site — and it keeps the SDK's query builder in this file, which is
+    /// the whole point of the facade.
+    static func pendingExtractions() async throws -> [Extraction] {
+        try await client
+            .from("extractions")
+            .select()
+            .eq("status", value: "pending")
+            .order("confidence", ascending: false, nullsFirst: false)
+            .order("created_at", ascending: true)
+            .execute()
+            .value
+    }
+
     /// Calls a Postgres function, ignoring whatever it returns.
     ///
     /// `rpc` is how the app reaches work that has to be one transaction.
