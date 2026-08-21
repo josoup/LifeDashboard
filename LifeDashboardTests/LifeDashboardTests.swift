@@ -203,14 +203,29 @@ struct Timestamps {
         #expect(abs(d.timeIntervalSince1970 - 1787298960.063) < 0.0005)
     }
 
-    /// The reason Supa.date exists instead of a bare formatter. Foundation's
-    /// .withFractionalSeconds handles exactly three digits. If a future SDK
-    /// makes this pass, the clamping in Supa.date is dead code and can go.
-    @Test("a bare ISO8601DateFormatter cannot parse it")
-    func foundationCannot() {
+    /// Written the other way round first, on the belief that
+    /// .withFractionalSeconds accepts exactly three digits. CI disproved it:
+    /// Foundation on this toolchain parses six digits and truncates to
+    /// milliseconds. Recorded as the fact it is, so the day it changes is
+    /// visible rather than silent.
+    @Test("Foundation does parse the six-digit fraction, truncating to ms")
+    func foundationHandlesMicroseconds() throws {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        #expect(f.date(from: Self.micro) == nil)
+        let d = try #require(f.date(from: Self.micro))
+        #expect(abs(d.timeIntervalSince1970 - 1787298960.063) < 0.0005)
+    }
+
+    /// The branch that is genuinely load-bearing. Postgres omits the fraction
+    /// entirely when it is zero, and .withFractionalSeconds *requires* one —
+    /// so the no-fraction fallback in Supa.date is what stops a whole-second
+    /// timestamp from failing to decode.
+    @Test("a whole-second timestamp has no fraction and still parses")
+    func wholeSecond() {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        #expect(f.date(from: "2026-08-21T07:56:00+00:00") == nil)
+        #expect(Supa.date(from: "2026-08-21T07:56:00+00:00") != nil)
     }
 
     @Test("three digits and no fraction both still work")

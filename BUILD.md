@@ -132,15 +132,18 @@ needs narrowing.
 `delete`) kept their shape so `Store` barely changed, and `Supa.client` is
 exposed for the things a facade would only obstruct: auth, storage, realtime.
 
-**The port fixed a bug that had never been hit.** Postgres renders `timestamptz`
-with microsecond precision — `2026-08-21T07:56:00.063797+00:00` — and
-`ISO8601DateFormatter`'s `.withFractionalSeconds` parses exactly three
-fractional digits. The old client's decoder used that formatter alone, so
-decoding `cal_events.updated_at` would have failed, and because a failed
-element fails the whole array, **every load would have thrown**. Nobody saw it
-because the app had never run against live data. `Supa.date(from:)` clamps the
-fraction; `LifeDashboardTests` pins it, including the Foundation limitation
-itself, so if a future SDK makes six digits work the test says so.
+**On timestamps.** Postgres emits `timestamptz` two ways — with a six-digit
+fraction, and with none at all when it is zero. `.withFractionalSeconds`
+*requires* a fraction, so a whole-second timestamp returns nil from it; that is
+why `Supa.date(from:)` has a no-fraction fallback, and it is the branch that
+actually matters.
+
+I originally claimed the six-digit case was a latent bug that would have made
+every load throw, and wrote a test asserting Foundation could not parse it. CI
+disproved that: Foundation parses six digits fine, truncating to milliseconds.
+The old client was not broken. The test now records the real behaviour, so the
+day it changes is visible instead of silent, and `clampFraction` stays only as
+a cheap fallback for toolchains where it might not hold.
 
 Why it's being added at all: auth. Session persistence in the Keychain, token
 refresh before expiry, and retrying a 401 are all security-sensitive things not

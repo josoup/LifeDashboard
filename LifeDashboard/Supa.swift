@@ -46,15 +46,20 @@ enum Supa {
 
     // MARK: - Timestamps
 
-    /// Postgres renders `timestamptz` with **microsecond** precision —
-    /// `2026-08-21T07:56:00.063797+00:00`. `ISO8601DateFormatter`'s
-    /// `.withFractionalSeconds` parses exactly three fractional digits, so it
-    /// cannot read what the database actually sends. Clamping the fraction to
-    /// three digits is what closes that gap.
+    /// Postgres emits `timestamptz` in two shapes and the formatter options
+    /// are mutually exclusive about them:
     ///
-    /// Both halves of this are pinned in LifeDashboardTests, including the
-    /// Foundation limitation itself — if that ever stops being true, the test
-    /// fails and the clamp can go.
+    ///   `...T07:56:00.063797+00:00`  fraction present, six digits
+    ///   `...T07:56:00+00:00`         no fraction at all, when it is zero
+    ///
+    /// `.withFractionalSeconds` *requires* a fraction, so it returns nil for
+    /// the second shape — that fallback is the load-bearing one, and a
+    /// whole-second timestamp would otherwise fail to decode.
+    ///
+    /// The six-digit case turned out to need nothing: Foundation parses it and
+    /// truncates to milliseconds. `clampFraction` stays as a cheap fallback for
+    /// toolchains where that is not true, not because it is needed here. Both
+    /// facts are pinned in LifeDashboardTests.
     static func date(from s: String) -> Date? {
         if let d = isoFractional.date(from: s) { return d }
         if let clamped = clampFraction(s), let d = isoFractional.date(from: clamped) { return d }
