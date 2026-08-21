@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5B00000000000000000000A3 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5B00000000000000000000A2 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		EAD3589D30379CF4008E7BAD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5B00000000000000000000A3 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +117,7 @@
 			);
 			name = LifeDashboard;
 			packageProductDependencies = (
+				5B00000000000000000000A2 /* Supabase */,
 			);
 			productName = LifeDashboard;
 			productReference = EAD3588F30379CF2008E7BAD /* LifeDashboard.app */;
@@ -195,6 +201,9 @@
 			);
 			mainGroup = EAD3588630379CF2008E7BAD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5B00000000000000000000A1 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EAD3589030379CF2008E7BAD /* Products */;
 			projectDirPath = "";
@@ -588,6 +597,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5B00000000000000000000A1 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.55.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5B00000000000000000000A2 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5B00000000000000000000A1 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = EAD3588730379CF2008E7BAD /* Project object */;
 }

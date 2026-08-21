@@ -118,6 +118,27 @@ print(UIFont.fontNames(forFamilyName: "Archivo Black"))
 `Theme.swift` asks for `ArchivoBlack-Regular` and `IBMPlexMono-Medium`. If the
 real names differ, fix them there.
 
+## Dependencies
+
+`supabase-swift`, pinned `upToNextMajorVersion` from **2.55.1** (latest at time of
+writing, released 2026-08-13). The package's own floors are iOS 16 / macOS 13,
+comfortably under this project's.
+
+Only the umbrella `Supabase` product is linked. The package also vends `Auth`,
+`PostgREST`, `Realtime`, `Storage` and `Functions` individually if the link ever
+needs narrowing.
+
+It is wired into the project but **nothing imports it yet** — `Supa.swift` is
+still the hand-rolled URLSession client. That is deliberate: adding the
+dependency and porting the code are separate steps so that if something breaks,
+it's obvious which one did it.
+
+Why it's being added at all: auth. Session persistence in the Keychain, token
+refresh before expiry, and retrying a 401 are all security-sensitive things not
+worth hand-rolling, and they're what replacing the anon RLS policy needs.
+Storage is the other one — document intake has to put original syllabi
+somewhere.
+
 ## Tests
 
 `LifeDashboardTests` covers the pure logic — time parsing, occurrence and break
