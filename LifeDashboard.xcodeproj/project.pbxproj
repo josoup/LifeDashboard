@@ -403,7 +403,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = SGL8MGZNZV;
 				ENABLE_PREVIEWS = YES;
-				CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = LifeDashboard.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = LifeDashboard.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -438,7 +438,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = SGL8MGZNZV;
 				ENABLE_PREVIEWS = YES;
-				CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = LifeDashboard.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = LifeDashboard.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
