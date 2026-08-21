@@ -104,6 +104,57 @@ this bucket too, and that was the problem: leaving actionable rows in the queue
 makes the queue double as a to-do list, which makes the sweep slow, which makes
 the sweep stop happening. Nothing you can *do* stays in `extractions`.
 
+## Approving
+
+`approve_extraction(p_id, p_commit, p_by)` is a Postgres function, not client
+code, because approving is not one write: it resolves names to ids, inserts into
+a destination table, sometimes creates concepts, and marks the extraction
+reviewed. Split across separate PostgREST calls, a failure between them leaves
+the item pending *after* its row was written — and the next tap commits it
+twice. A duplicate deadline on the calendar is exactly how you stop trusting the
+dashboard. One function is one transaction.
+
+It returns `{committed_table, committed_id}`, both null for `fact` and `idea`.
+`reject_extraction(p_id)` is its counterpart; nothing is deleted, because a
+rejected proposal is the record of what the extractor got wrong.
+
+What it does beyond the insert:
+
+- **Names become ids here.** `course_code` resolves against `courses.code`, and
+  a name that matches nothing is an error rather than a null — a deliverable
+  filed under no course is worse than a refusal. `owed_to` resolves *softly*
+  against `people.name`: people enter through their own proposals, and
+  inventing one would be a row you never reviewed.
+- **`person` merges rather than duplicates.** The same advisor turns up in many
+  sources, and two rows for one person is worse than a stale field.
+- **`deliverable` populates `deliverable_concepts`**, creating the concepts it
+  needs, scoped to the course and carrying the same `source_id`. SPEC calls that
+  join load-bearing: it is what lets deliverable-driven planning reach a
+  concept-level model.
+- **`cal_events.source`** is set to the source's `kind`, never `assumed`. That
+  value means "this is a guess", and approving is precisely what settles it.
+- **`change` is dynamic SQL, so it is fenced.** The table must be on a fixed
+  allowlist, the column must exist in the catalog and must not be `id`,
+  `source_id`, `created_at` or `updated_at`, and the value is cast to the
+  column's own declared type. Identity and provenance are the system's, not the
+  model's.
+- **Approving twice is impossible.** The row is taken `FOR UPDATE` and a
+  non-pending status raises, so a double tap cannot commit two rows.
+
+`p_commit` **replaces** the stored commit rather than patching it, which is what
+makes edit-then-approve a single call. Send the whole object — a partial one
+drops the fields it omits rather than inheriting them.
+
+## The sweep
+
+Confidence sorts the queue and never gates it. Over-capture is the chosen
+failure mode, so a low-confidence proposal is still seen; it is just seen last,
+once the obvious ones are cleared.
+
+Best-first ordering has a second effect worth keeping: a `person` proposal
+usually outranks the task that owes them, so by the time the task is approved
+the person exists and `owed_to` resolves to a real row instead of null.
+
 ## Validation
 
 `validate()` in `extraction.ts` rejects what the database would reject, before
@@ -113,6 +164,9 @@ isn't in `commit`, kinds failing `cal_events_kind_check` /
 `deliverables_kind_check`, a `commitment` with neither `on_date` nor `days`
 — which would satisfy `one_shape` and then render on no day at all — and a
 `deliverable` with no `course_code`, which could never satisfy `owner_present`.
+Kinds are checked for every type that has a kind CHECK, `opportunity` included:
+catching one here costs nothing, while catching it at approve time means a card
+the reviewer cannot approve and cannot fix.
 
 Deterministic checks first, model second.
 

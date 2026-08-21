@@ -357,6 +357,66 @@ struct Extractions {
         #expect(dest("nonsense") == nil)
     }
 
+    // MARK: - The sweep's wire format
+    //
+    // approve_extraction and reject_extraction are called by name with named
+    // parameters. Postgres applies its own defaults for anything it is not
+    // sent, so a misspelled key does not raise — it quietly approves with the
+    // stored payload instead of the reviewer's edits. These pin the names.
+
+    private func encode(_ v: some Encodable) throws -> [String: Any] {
+        let data = try Supa.encoder.encode(v)
+        return try #require(
+            JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    @Test("approve sends exactly the parameter names the function declares")
+    func approveParams() throws {
+        let id = UUID()
+        var commit = Commit()
+        commit.title = "Corrected title"
+        let json = try encode(
+            Store.ApproveParams(id: id, commit: commit, by: "josue"))
+
+        #expect(json.keys.sorted() == ["p_by", "p_commit", "p_id"])
+        #expect(json["p_id"] as? String == id.uuidString)
+        #expect(json["p_by"] as? String == "josue")
+        let sent = try #require(json["p_commit"] as? [String: Any])
+        #expect(sent["title"] as? String == "Corrected title")
+        // Unset fields must not be sent as nulls: p_commit REPLACES the stored
+        // commit, so a null here would erase a field rather than leave it.
+        #expect(sent.keys.sorted() == ["title"])
+    }
+
+    /// No edits means no `p_commit` at all, which is what makes the function
+    /// fall back to the payload it already has. Sending an explicit null would
+    /// do the same thing here, but sending an empty object would wipe it.
+    @Test("approving an unedited proposal omits p_commit entirely")
+    func approveWithoutEdits() throws {
+        let json = try encode(
+            Store.ApproveParams(id: UUID(), commit: nil, by: "josue"))
+        #expect(json.keys.sorted() == ["p_by", "p_id"])
+    }
+
+    @Test("reject sends only the id")
+    func rejectParams() throws {
+        let id = UUID()
+        let json = try encode(Store.RejectParams(id: id))
+        #expect(json.keys.sorted() == ["p_id"])
+        #expect(json["p_id"] as? String == id.uuidString)
+    }
+
+    /// The card reads its summary off the edited commit, not the stored one, so
+    /// a correction is visible before you commit to it.
+    @Test("editing the commit changes what the card says approving will do")
+    func editedSummary() throws {
+        var commit = try decoded().payload.commit
+        #expect(commit.summary.contains("MATH H215A"))
+        commit.courseCode = "POLS B245"
+        #expect(commit.summary.contains("POLS B245"))
+        #expect(!commit.summary.contains("MATH H215A"))
+    }
+
     /// owed_to is the field the tasks table added, and it is the one a task
     /// most needs on screen: a task with no owed-to is just a note.
     @Test("owed_to decodes and reaches the summary line")

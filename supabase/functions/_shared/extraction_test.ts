@@ -10,6 +10,10 @@ import {
   PROPOSALS_SCHEMA, validate, type Proposal,
 } from "./extraction.ts";
 
+// Every kind a proposal can carry is a CHECK constraint on the destination
+// table. Catching one here costs nothing; catching it at approve time means a
+// card that cannot be approved and a reviewer with nothing to do about it.
+
 let failures = 0;
 function check(name: string, got: unknown, want: unknown) {
   if (JSON.stringify(got) === JSON.stringify(want)) {
@@ -88,6 +92,24 @@ check("a deliverable that names its course passes",
     ...base, type: "deliverable", title: "Problem Set 3",
     commit: { title: "Problem Set 3", course_code: "MATH H215A", due_at: "2026-09-24T00:00:00Z" },
   }), []);
+
+check("a bad opportunity kind is caught before it reaches the CHECK",
+  validate({
+    ...base, type: "opportunity", title: "Some event",
+    commit: { title: "Some event", kind: "conference" },
+  }),
+  ['kind "conference" fails opportunities_kind_check']);
+check("a good opportunity kind passes",
+  validate({
+    ...base, type: "opportunity", title: "Some event",
+    commit: { title: "Some event", kind: "hackathon" },
+  }), []);
+check("a bad event kind is still caught",
+  validate({
+    ...base, type: "commitment", title: "Lecture",
+    commit: { title: "Lecture", kind: "lecture", on_date: "2026-09-01" },
+  }),
+  ['kind "lecture" fails cal_events_kind_check']);
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall green");
 if (failures) process.exit(1);

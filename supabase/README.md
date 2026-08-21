@@ -38,7 +38,18 @@ file offline at the same moment unless that gets a sign-in too.
 `20260821120000_drop_vault_system.sql`. All five were empty, so nothing was
 lost, and this project is now the Life Dashboard's alone: 21 tables, 21
 policies, one function. `20260821130000_add_tasks.sql` then added `tasks`,
-giving the current **22 tables, 22 policies, one function**.
+giving the current **22 tables, 22 policies**. `20260821140000_review_queue.sql`
+then added the sweep's two verbs, so there are now **four functions**:
+`touch_updated_at`, `approve_extraction`, `reject_extraction` and
+`protected_column`.
+
+Approving lives in the database rather than the app because it is one
+transaction — resolve names to ids, insert into a destination table, mark the
+extraction reviewed — and splitting it across PostgREST calls would let a
+half-failure commit the same proposal twice. `docs/EXTRACTIONS.md` has the
+detail. `seed_review_sample.sql` fills the queue with eight sample proposals so
+the sweep can be exercised before any intake exists; it is demo data, not a
+migration, and `delete from sources where title like 'SAMPLE %';` clears it.
 
 The baseline still creates the vault tables — history is history, and a fresh
 database replays all three migrations to the same end state. Read them in order;

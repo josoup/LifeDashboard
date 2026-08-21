@@ -9,7 +9,7 @@ struct RootView: View {
     @State private var editing: EditorTarget?
 
     enum Surface: String, CaseIterable {
-        case today, week
+        case today, week, sweep
     }
 
     var body: some View {
@@ -20,6 +20,7 @@ struct RootView: View {
                 switch surface {
                 case .today: TodayView(onSelect: edit)
                 case .week:  WeekView(onSelect: edit, onAdd: create)
+                case .sweep: ReviewQueue()
                 }
                 switcher
             }
@@ -30,6 +31,15 @@ struct RootView: View {
                 .environment(store)
                 .preferredColorScheme(.dark)
         }
+    }
+
+    /// The queue's depth rides on the tab. A sweep you have to remember to go
+    /// looking for is a sweep that stops happening, and SPEC puts that failure
+    /// mode ahead of anything the extractor does.
+    private func label(for s: Surface) -> String {
+        let name = s.rawValue.uppercased()
+        guard s == .sweep, !store.queue.isEmpty else { return name }
+        return name + " " + String(store.queue.count)
     }
 
     private func edit(_ event: CalEvent) { editing = EditorTarget(event: event) }
@@ -43,7 +53,7 @@ struct RootView: View {
                 let on = surface == s
                 Button { withAnimation(Motion.standard) { surface = s } } label: {
                     VStack(spacing: 6) {
-                        Text(s.rawValue.uppercased())
+                        Text(label(for: s))
                             .font(.mono(10, weight: .semibold))
                             .tracking(1.4)
                             .foregroundStyle(on ? Ink.w100 : Ink.w45)

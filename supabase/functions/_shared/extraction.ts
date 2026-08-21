@@ -138,6 +138,9 @@ export const EVENT_KINDS = ["class", "practice", "study", "meeting",
 export const DELIVERABLE_KINDS = ["assignment", "problem_set", "exam", "quiz",
                                   "paper", "reading", "presentation",
                                   "milestone", "admin"] as const;
+/** opportunities_kind_check. */
+export const OPPORTUNITY_KINDS = ["hackathon", "internship", "job", "talk",
+                                  "grant", "meetup", "other"] as const;
 
 /** Rejects what the database would reject, before it reaches the database.
  *  Returns [] when the proposal is clean. */
@@ -165,6 +168,9 @@ export function validate(p: Proposal): string[] {
   if (p.type === "deliverable" && p.commit.kind &&
       !DELIVERABLE_KINDS.includes(p.commit.kind as typeof DELIVERABLE_KINDS[number]))
     bad.push(`kind "${p.commit.kind}" fails deliverables_kind_check`);
+  if (p.type === "opportunity" && p.commit.kind &&
+      !OPPORTUNITY_KINDS.includes(p.commit.kind as typeof OPPORTUNITY_KINDS[number]))
+    bad.push(`kind "${p.commit.kind}" fails opportunities_kind_check`);
   // one_shape: a recurring cal_event with no days renders on no day at all.
   if (p.type === "commitment" && !p.commit.on_date && !(p.commit.days?.length))
     bad.push("commitment has neither on_date nor days");

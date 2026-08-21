@@ -44,6 +44,24 @@ enum Supa {
             .execute()
     }
 
+    /// Calls a Postgres function, ignoring whatever it returns.
+    ///
+    /// `rpc` is how the app reaches work that has to be one transaction.
+    /// Approving a proposal resolves names to ids, inserts into a destination
+    /// table and marks the extraction reviewed; split across separate PostgREST
+    /// calls a failure between them would leave the item pending after its row
+    /// had already been written, and the next tap would commit it twice.
+    static func rpc(_ fn: String, _ params: some Encodable) async throws {
+        try await client.rpc(fn, params: params).execute()
+    }
+
+    /// The same call, decoding what the function returns.
+    static func rpc<T: Decodable>(
+        _ fn: String, _ params: some Encodable, returning: T.Type
+    ) async throws -> T {
+        try await client.rpc(fn, params: params).execute().value
+    }
+
     // MARK: - Timestamps
 
     /// Postgres emits `timestamptz` in two shapes and the formatter options
