@@ -1,0 +1,71 @@
+name: Build
+
+# macOS runner minutes bill at 10x, but this repo is only the dashboard, so
+# every push is worth building. No path filter needed here.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+
+env:
+  PROJ: LifeDashboard.xcodeproj
+  # No credentials for team SGL8MGZNZV on the runner, and compiling is the
+  # point here rather than producing a signable product.
+  NOSIGN: CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
+
+jobs:
+  build:
+    # The project targets iOS 26.5, so it needs an Xcode 26 SDK — macos-15
+    # ships Xcode 16 and fails with "iOS 26.5 is not installed".
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: xcodebuild -version && xcodebuild -project "$PROJ" -list
+
+      - name: Build
+        run: |
+          xcodebuild -project "$PROJ" -scheme LifeDashboard \
+            -destination 'generic/platform=iOS Simulator' \
+            $NOSIGN build
+
+      # The iOS build never compiles the #if os(macOS) blocks, so without this
+      # step the whole MenuBarExtra surface could rot unnoticed.
+      - name: Build (macOS)
+        run: |
+          xcodebuild -project "$PROJ" -scheme LifeDashboard \
+            -destination 'platform=macOS' \
+            $NOSIGN build
+
+      # Compiles both test bundles. Separate from running them, because a
+      # compile failure in a test target should read as a compile failure.
+      - name: Build tests
+        run: |
+          xcodebuild -project "$PROJ" -scheme LifeDashboard \
+            -destination 'generic/platform=iOS Simulator' \
+            $NOSIGN build-for-testing
+
+      # Ask xcodebuild rather than simctl. The image carries several iOS
+      # runtimes, and simctl happily lists a 26.2 device that can't host a
+      # target deploying to 26.5 — xcodebuild's own list is already filtered
+      # by the deployment target, so it's the authoritative source.
+      - name: Pick a simulator
+        run: |
+          DESTS=$(xcodebuild -project "$PROJ" -scheme LifeDashboard -showdestinations 2>/dev/null \
+                  | grep 'platform:iOS Simulator' | grep 'OS:' | grep -v placeholder)
+          LINE=$(printf '%s\n' "$DESTS" | grep 'name:iPhone' | head -1)
+          [ -n "$LINE" ] || LINE=$(printf '%s\n' "$DESTS" | head -1)
+          UDID=$(printf '%s\n' "$LINE" | sed -E 's/.*id:([0-9A-Fa-f-]+).*/\1/')
+          test -n "$UDID" || { echo "no usable iOS simulator"; printf '%s\n' "$DESTS"; exit 1; }
+          echo "Using:$LINE"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+
+      # Unit tests only. The UI test launches the app, which talks to live
+      # Supabase — not something to run on every push.
+      - name: Unit tests
+        run: |
+          xcodebuild -project "$PROJ" -scheme LifeDashboard \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -only-testing:LifeDashboardTests \
+            $NOSIGN test-without-building

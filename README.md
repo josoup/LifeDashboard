@@ -1,4 +1,13 @@
-# Life Dashboard — client layer
+# Life Dashboard
+
+An agentically iterating dashboard — Supabase as truth, a SwiftUI app as the
+surface. See `SPEC.md` for what it's for, `BUILD.md` for how to build it, and
+`supabase/` for the schema.
+
+Split out of the Hephaestus repo on 2026-08-21 with its history intact; the two
+share a design pattern, not a codebase and not a database.
+
+## Client layer
 
 Reads and writes the live `second brain` Supabase project (`vafufoksbubesiygmyri`).
 The schema is already deployed and seeded with your real Fall 2026 schedule.

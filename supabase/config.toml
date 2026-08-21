@@ -1,0 +1,3 @@
+# Minimal on purpose — enough for `supabase link` and `supabase db push`.
+# Run `supabase init` if you want the full generated config.
+project_id = "vafufoksbubesiygmyri"

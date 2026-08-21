@@ -1,0 +1,20 @@
+.DS_Store
+DerivedData/
+build/
+
+# Per-developer Xcode state, never shared
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Resolved package versions are useful to pin, but this is a single-developer
+# project and Xcode rewrites the file constantly. Uncomment to pin.
+# !LifeDashboard.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+# Licensed font files — see BUILD.md. Not ours to redistribute.
+LifeDashboard/Fonts/*.ttf
+LifeDashboard/Fonts/*.otf
+
+.env
+.env.*
+supabase/.temp/
