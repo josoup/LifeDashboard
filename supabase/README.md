@@ -33,13 +33,19 @@ inside the iOS app and sits in plain text in `semester-calendar.html` — has fu
 read and write. Replacing this is the top non-feature item, and it takes the web
 file offline at the same moment unless that gets a sign-in too.
 
-**Six tables aren't the dashboard's.** `vaults`, `vault_members`, `vault_files`,
-`notes` and `locks`, plus the functions and policies serving them, are earlier
-Obsidian-vault work sharing the project. They're included so the migration
-reproduces the real database. Two of their policies have self-comparing EXISTS
-clauses that look like bugs; they're reproduced as-is and flagged in the SQL
-rather than quietly fixed, since they aren't this project's code.
+**~~Six tables aren't the dashboard's.~~ Resolved 2026-08-21.** The vault system
+(`vaults`, `vault_members`, `vault_files`, `notes`, `locks`) was dropped in
+`20260821120000_drop_vault_system.sql`. All five were empty, so nothing was
+lost, and this project is now the Life Dashboard's alone: **21 tables, 21
+policies, one function.**
 
-That second point is worth a decision: the dashboard could have a Supabase
-project of its own, holding only its 21 tables. Nothing forces the split, but
-"second brain" is currently two systems in one database.
+The baseline still creates them — history is history, and a fresh database
+replays both migrations to the same end state. Read the two together.
+
+A genuinely separate Supabase project was considered and rejected: the free tier
+caps at two and both slots are in use (the other is Hephaestus production), so it
+would have cost $25/mo to isolate the dashboard from five empty tables. Convex
+was considered too — it has a real Swift client — but moving would have meant
+re-expressing every CHECK constraint and both views as application code, and
+losing the PostgREST property that lets `semester-calendar.html` be a first-class
+editing surface with nothing but `fetch`.
