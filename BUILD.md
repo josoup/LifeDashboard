@@ -13,23 +13,34 @@ Migrating to it changed three things that matter:
 
 | | Mine (deleted) | Yours (now live) |
 |---|---|---|
-| Platforms | iOS **and** macOS | **iOS only** |
+| Platforms | iOS and macOS | iOS + macOS (macOS re-added) |
 | iOS deployment | 17.0 | **26.5** |
 | Test targets | none | unit + UI |
 
-### The macOS surface is gone, and that's a real loss
+### macOS is back on
 
-`SDKROOT = iphoneos` with no macOS in `SUPPORTED_PLATFORMS`, so every
-`#if os(macOS)` block now compiles out. That includes **the entire `MenuBarExtra`
-surface** — `MenuBarLabel`, `MenuBarView`, the "what's next" line in the menu
-bar. README.md calls this "the Spotify-shaped part" and one of the three
-surfaces; right now the code is still in `LifeDashboardApp.swift` but nothing
-builds it.
+`SDKROOT = auto` with `SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"`,
+so one target builds both. The `MenuBarExtra` surface — `MenuBarLabel`,
+`MenuBarView`, the "what's next" line — compiles again, and CI builds the Mac
+slice on every push so it can't rot unnoticed.
 
-Nothing is lost from the repo and nothing needs rewriting — turning it back on
-is a build-settings change (`SDKROOT = auto`, add `macosx` to
-`SUPPORTED_PLATFORMS`, set `MACOSX_DEPLOYMENT_TARGET`, restore the sandbox
-entitlement for outgoing connections). It is *not* on right now. Say the word.
+| | |
+|---|---|
+| macOS deployment | **14.0** |
+| iOS deployment | 26.5 (yours, unchanged) |
+
+14.0 is the real floor for this code: `@Observable` needs macOS 14, `MenuBarExtra`
+needs 13. Matching the iOS floor at 26.0 would have been tidier and also risked
+locking you out of your own app on an older Mac, so the permissive direction won.
+
+`LifeDashboard.entitlements` turns on the App Sandbox's outgoing connections.
+Without it every Supabase call fails **silently** on Mac — no error, just no
+data. It's applied as `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` so the iOS build
+never sees a Mac-only entitlement, which would fail provisioning.
+
+For a menu-bar-only app with no Dock icon, add `LSUIElement = YES` to
+`Info.plist`. Deliberately not set — right now it's a normal windowed app that
+*also* lives in the menu bar.
 
 ### iOS 26.5 is a high floor
 

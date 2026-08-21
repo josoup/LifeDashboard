@@ -22,12 +22,9 @@ fonts into `LifeDashboard/Fonts/`, Run.
 ## The three surfaces
 
 - **iPhone + iPad** — this SwiftUI target (`TARGETED_DEVICE_FAMILY = "1,2"`).
-- **Mac** — **not currently built.** The Xcode project is iOS-only, so the
-  `#if os(macOS)` code compiles out. Re-enabling it is a build-settings change;
-  see BUILD.md.
+- **Mac** — the same target builds natively for macOS 14+.
 - **Menu bar** — `MenuBarExtra` with `.menuBarExtraStyle(.window)`. Shows one line
   ("`14m`" + an SF Symbol for what's next), opens to next-up and what's due.
-  **Written but not built**, for the same reason.
 - **Any browser** — `semester-calendar.html`, and the surface I edit through.
 
 ## Why polling, not Realtime

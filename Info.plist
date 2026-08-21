@@ -8,6 +8,11 @@
 
 	     UIAppFonts is one of them: there is no INFOPLIST_KEY_ equivalent that
 	     produces an array, so registering bundled fonts needs a real file. -->
+	<!-- macOS ignores UIAppFonts and registers bundled fonts from this path,
+	     relative to Contents/Resources. iOS ignores this key in turn, so the
+	     one shared partial plist covers both. -->
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>ArchivoBlack-Regular.ttf</string>
