@@ -75,9 +75,9 @@ final class Store {
         error = nil
         do {
             if let id = row.id {
-                _ = try await Supa.update("cal_events", id: id, row)
+                try await Supa.update("cal_events", id: id, row)
             } else {
-                _ = try await Supa.insert("cal_events", row)
+                try await Supa.insert("cal_events", row)
             }
             await load()
         } catch { self.error = error.localizedDescription }

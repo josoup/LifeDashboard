@@ -128,10 +128,19 @@ Only the umbrella `Supabase` product is linked. The package also vends `Auth`,
 `PostgREST`, `Realtime`, `Storage` and `Functions` individually if the link ever
 needs narrowing.
 
-It is wired into the project but **nothing imports it yet** — `Supa.swift` is
-still the hand-rolled URLSession client. That is deliberate: adding the
-dependency and porting the code are separate steps so that if something breaks,
-it's obvious which one did it.
+`Supa.swift` now runs on it. The four verbs (`select` / `insert` / `update` /
+`delete`) kept their shape so `Store` barely changed, and `Supa.client` is
+exposed for the things a facade would only obstruct: auth, storage, realtime.
+
+**The port fixed a bug that had never been hit.** Postgres renders `timestamptz`
+with microsecond precision — `2026-08-21T07:56:00.063797+00:00` — and
+`ISO8601DateFormatter`'s `.withFractionalSeconds` parses exactly three
+fractional digits. The old client's decoder used that formatter alone, so
+decoding `cal_events.updated_at` would have failed, and because a failed
+element fails the whole array, **every load would have thrown**. Nobody saw it
+because the app had never run against live data. `Supa.date(from:)` clamps the
+fraction; `LifeDashboardTests` pins it, including the Foundation limitation
+itself, so if a future SDK makes six digits work the test says so.
 
 Why it's being added at all: auth. Session persistence in the Keychain, token
 refresh before expiry, and retrying a 401 are all security-sensitive things not

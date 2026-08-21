@@ -187,3 +187,60 @@ struct Countdown {
         #expect(d(400).urgency == .none)
     }
 }
+
+// MARK: - Postgres timestamps
+
+@Suite("Postgres timestamps")
+struct Timestamps {
+    /// The exact string PostgREST returns for a timestamptz column, taken from
+    /// cal_events.updated_at rather than invented.
+    static let micro = "2026-08-21T07:56:00.063797+00:00"
+
+    @Test("the six-digit fraction Postgres actually sends is parsed")
+    func microseconds() throws {
+        let d = try #require(Supa.date(from: Self.micro))
+        // Clamped to milliseconds, so 1787298960.063 not .063797.
+        #expect(abs(d.timeIntervalSince1970 - 1787298960.063) < 0.0005)
+    }
+
+    /// The reason Supa.date exists instead of a bare formatter. Foundation's
+    /// .withFractionalSeconds handles exactly three digits. If a future SDK
+    /// makes this pass, the clamping in Supa.date is dead code and can go.
+    @Test("a bare ISO8601DateFormatter cannot parse it")
+    func foundationCannot() {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        #expect(f.date(from: Self.micro) == nil)
+    }
+
+    @Test("three digits and no fraction both still work")
+    func otherShapes() {
+        #expect(Supa.date(from: "2026-08-21T07:56:00.063+00:00") != nil)
+        #expect(Supa.date(from: "2026-08-21T07:56:00+00:00") != nil)
+        #expect(Supa.date(from: "2026-08-21T07:56:00Z") != nil)
+    }
+
+    @Test("garbage stays nil rather than becoming a wrong date")
+    func garbage() {
+        #expect(Supa.date(from: "not a date") == nil)
+        #expect(Supa.date(from: "") == nil)
+    }
+
+    @Test("clamping only fires when there is something to clamp")
+    func clamping() {
+        #expect(Supa.clampFraction(Self.micro) == "2026-08-21T07:56:00.063+00:00")
+        #expect(Supa.clampFraction("2026-08-21T07:56:00.063+00:00") == nil)
+        #expect(Supa.clampFraction("2026-08-21T07:56:00+00:00") == nil)
+    }
+
+    /// The round trip Store.save depends on: decode a row, send it back.
+    @Test("a decoded timestamp survives the encoder")
+    func roundTrip() throws {
+        struct Row: Codable { var at: Date }
+        let json = Data("{\"at\":\"\(Self.micro)\"}".utf8)
+        let row = try Supa.decoder.decode(Row.self, from: json)
+        let back = try Supa.encoder.encode(row)
+        let again = try Supa.decoder.decode(Row.self, from: back)
+        #expect(abs(again.at.timeIntervalSince1970 - row.at.timeIntervalSince1970) < 0.0005)
+    }
+}

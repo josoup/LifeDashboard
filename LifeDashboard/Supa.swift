@@ -1,48 +1,93 @@
 import Foundation
+import Supabase
 
-/// Deliberately zero-dependency: plain URLSession against PostgREST.
-/// No SPM resolution, nothing to break in Xcode on day one.
-/// Swap in supabase-swift later if you want true WebSocket realtime —
-/// see the note in Store.refreshLoop().
+/// Thin facade over supabase-swift.
+///
+/// The four verbs exist so `Store` never has to know what's underneath — the
+/// same seam that let the hand-rolled URLSession client be swapped out without
+/// touching a view. `client` is exposed for the things a facade would only get
+/// in the way of: auth, storage, realtime.
 enum Supa {
     static let url = URL(string: "https://vafufoksbubesiygmyri.supabase.co")!
     static let key = "sb_publishable_AEEkro90LGjxR2FEyYkd5A_fas6enBj"
 
-    enum Failure: LocalizedError {
-        case http(Int, String)
-        var errorDescription: String? {
-            switch self {
-            case let .http(code, body): return "Supabase \(code): \(body)"
-            }
+    static let client = SupabaseClient(
+        supabaseURL: url,
+        supabaseKey: key,
+        options: SupabaseClientOptions(
+            db: .init(encoder: encoder, decoder: decoder),
+            auth: .init()
+        )
+    )
+
+    // MARK: - Verbs
+
+    static func select<T: Decodable>(_ table: String, columns: String = "*") async throws -> [T] {
+        try await client.from(table).select(columns).execute().value
+    }
+
+    static func insert(_ table: String, _ row: some Encodable) async throws {
+        try await client.from(table).insert(row).execute()
+    }
+
+    static func update(_ table: String, id: UUID, _ row: some Encodable) async throws {
+        try await client.from(table)
+            .update(row)
+            .eq("id", value: id.uuidString.lowercased())
+            .execute()
+    }
+
+    static func delete(_ table: String, id: UUID) async throws {
+        try await client.from(table)
+            .delete()
+            .eq("id", value: id.uuidString.lowercased())
+            .execute()
+    }
+
+    // MARK: - Timestamps
+
+    /// Postgres renders `timestamptz` with **microsecond** precision —
+    /// `2026-08-21T07:56:00.063797+00:00`. `ISO8601DateFormatter`'s
+    /// `.withFractionalSeconds` parses exactly three fractional digits, so it
+    /// cannot read what the database actually sends. Clamping the fraction to
+    /// three digits is what closes that gap.
+    ///
+    /// Both halves of this are pinned in LifeDashboardTests, including the
+    /// Foundation limitation itself — if that ever stops being true, the test
+    /// fails and the clamp can go.
+    static func date(from s: String) -> Date? {
+        if let d = isoFractional.date(from: s) { return d }
+        if let clamped = clampFraction(s), let d = isoFractional.date(from: clamped) { return d }
+        return isoPlain.date(from: s)
+    }
+
+    /// `.063797+00:00` -> `.063+00:00`. Returns nil when there's nothing to do,
+    /// so the caller can tell "already fine" from "trimmed".
+    static func clampFraction(_ s: String) -> String? {
+        guard let dot = s.firstIndex(of: ".") else { return nil }
+        var end = s.index(after: dot)
+        var digits = 0
+        while end < s.endIndex, s[end].isNumber {
+            end = s.index(after: end)
+            digits += 1
         }
+        guard digits > 3 else { return nil }
+        let keep = s.index(dot, offsetBy: 4)   // the dot plus three digits
+        return String(s[..<keep]) + String(s[end...])
     }
 
-    private static func request(_ path: String, method: String = "GET", body: Data? = nil,
-                                prefer: String? = nil) -> URLRequest {
-        var r = URLRequest(url: url.appendingPathComponent("rest/v1").appendingPathComponent(path))
-        r.httpMethod = method
-        r.setValue(key, forHTTPHeaderField: "apikey")
-        r.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if let prefer { r.setValue(prefer, forHTTPHeaderField: "Prefer") }
-        r.httpBody = body
-        return r
-    }
-
-    private static func urlFor(_ path: String, query: String?) -> URL {
-        var s = url.appendingPathComponent("rest/v1").appendingPathComponent(path).absoluteString
-        if let query, !query.isEmpty { s += "?" + query }
-        return URL(string: s)!
-    }
+    // MARK: - Coding
 
     static let decoder: JSONDecoder = {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .custom { dec in
-            let s = try dec.singleValueContainer().decode(String.self)
-            if let d = iso.date(from: s) { return d }
-            if let d = isoPlain.date(from: s) { return d }
-            throw DecodingError.dataCorruptedError(in: try dec.singleValueContainer(),
-                                                   debugDescription: "Bad date: \(s)")
+            let c = try dec.singleValueContainer()
+            let s = try c.decode(String.self)
+            guard let date = Supa.date(from: s) else {
+                throw DecodingError.dataCorruptedError(
+                    in: c, debugDescription: "Unparseable timestamp: \(s)")
+            }
+            return date
         }
         return d
     }()
@@ -51,61 +96,20 @@ enum Supa {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .custom { date, enc in
             var c = enc.singleValueContainer()
-            try c.encode(iso.string(from: date))
+            try c.encode(isoFractional.string(from: date))
         }
         return e
     }()
 
-    private static let iso: ISO8601DateFormatter = {
+    private static let isoFractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
+
     private static let isoPlain: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]
         return f
     }()
-
-    // MARK: - Verbs
-
-    static func select<T: Decodable>(_ table: String, query: String = "select=*") async throws -> [T] {
-        var r = request(table)
-        r.url = urlFor(table, query: query)
-        let (data, resp) = try await URLSession.shared.data(for: r)
-        try check(resp, data)
-        return try decoder.decode([T].self, from: data)
-    }
-
-    static func insert<T: Encodable & Decodable>(_ table: String, _ row: T) async throws -> [T] {
-        var r = request(table, method: "POST", body: try encoder.encode(row),
-                        prefer: "return=representation")
-        r.url = urlFor(table, query: nil)
-        let (data, resp) = try await URLSession.shared.data(for: r)
-        try check(resp, data)
-        return try decoder.decode([T].self, from: data)
-    }
-
-    static func update<T: Encodable & Decodable>(_ table: String, id: UUID, _ row: T) async throws -> [T] {
-        var r = request(table, method: "PATCH", body: try encoder.encode(row),
-                        prefer: "return=representation")
-        r.url = urlFor(table, query: "id=eq.\(id.uuidString.lowercased())")
-        let (data, resp) = try await URLSession.shared.data(for: r)
-        try check(resp, data)
-        return try decoder.decode([T].self, from: data)
-    }
-
-    static func delete(_ table: String, id: UUID) async throws {
-        var r = request(table, method: "DELETE")
-        r.url = urlFor(table, query: "id=eq.\(id.uuidString.lowercased())")
-        let (data, resp) = try await URLSession.shared.data(for: r)
-        try check(resp, data)
-    }
-
-    private static func check(_ resp: URLResponse, _ data: Data) throws {
-        guard let http = resp as? HTTPURLResponse else { return }
-        guard (200..<300).contains(http.statusCode) else {
-            throw Failure.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
-        }
-    }
 }
