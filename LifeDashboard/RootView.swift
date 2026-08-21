@@ -16,12 +16,14 @@ struct RootView: View {
         ZStack {
             Ink.ikb.ignoresSafeArea()
             VStack(spacing: 0) {
+                SyncBanner()
                 switch surface {
                 case .today: TodayView(onSelect: edit)
                 case .week:  WeekView(onSelect: edit, onAdd: create)
                 }
                 switcher
             }
+            .animation(Motion.standard, value: store.error)
         }
         .sheet(item: $editing) { target in
             EventEditor(event: target.event)

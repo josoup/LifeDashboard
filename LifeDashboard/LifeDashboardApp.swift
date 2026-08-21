@@ -125,7 +125,11 @@ struct MenuBarView: View {
             Divider().overlay(Ink.rule).padding(.vertical, 4)
 
             HStack {
-                if let s = store.lastSync {
+                // Same rule as the banner: a stale figure must say it's stale.
+                if store.error != nil {
+                    MonoLabel(text: "can't reach supabase", size: 8)
+                        .foregroundStyle(Ink.canvas)
+                } else if let s = store.lastSync {
                     MonoLabel(text: "synced \(s.formatted(date: .omitted, time: .shortened))", size: 8)
                         .foregroundStyle(Ink.w45)
                 }
