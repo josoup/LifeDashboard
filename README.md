@@ -25,8 +25,8 @@ The schema is already deployed and seeded with your real Fall 2026 schedule.
 
 ## Setup
 
-See **`BUILD.md`**. Short version: open `LifeDashboard.xcodeproj`, drop the two
-fonts into `LifeDashboard/Fonts/`, Run.
+Open `LifeDashboard.xcodeproj` and Run. Fonts are checked in; there is no
+setup step. See **`BUILD.md`** for what the project is doing.
 
 ## The three surfaces
 

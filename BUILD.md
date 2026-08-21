@@ -96,60 +96,35 @@ That's needed for exactly one key. `UIAppFonts` is an **array**, and there is no
 `INFOPLIST_KEY_` build setting that produces an array, so bundled fonts cannot be
 registered from build settings alone.
 
-## The one thing a human at a Mac still has to do
+## Fonts — done, nothing to do
 
-Fonts. They're licensed downloads, not mine to commit.
+Both are checked in at `LifeDashboard/Fonts/`, with their licences beside them.
+Both are **Open Font License**, which permits redistribution and bundling — an
+earlier draft of this file wrongly said they were ours to fetch but not to
+commit, which is why the setup step existed at all.
 
-1. Download **Archivo Black** and **IBM Plex Mono** from Google Fonts.
-2. Drop `ArchivoBlack-Regular.ttf` and `IBMPlexMono-Medium.ttf` into
-   `LifeDashboard/Fonts/`.
+The PostScript names were read out of the font files themselves rather than
+assumed, and they match what `Theme.swift` asks for:
 
-`Info.plist` already declares both filenames. The synchronized group adds them
-to the resources phase on its own.
+| File | PostScript name | `Theme.swift` wants |
+|---|---|---|
+| `ArchivoBlack-Regular.ttf` | `ArchivoBlack-Regular` | `ArchivoBlack-Regular` |
+| `IBMPlexMono-Medium.ttf` | `IBMPlexMono-Medium` | `IBMPlexMono-Medium` |
 
-**Verify they actually resolved.** If a PostScript name doesn't match, SwiftUI
-falls back to the system font *silently*, and the design looks wrong for a reason
-that has nothing to do with the design. Check before blaming the layout:
+That was the failure this file used to warn about: a name mismatch makes
+SwiftUI fall back to the system font **silently**, so the design looks wrong
+for a reason that has nothing to do with the design. It can't happen now — but
+if the type ever does look like plain San Francisco, that's still the first
+thing to check:
 
 ```swift
 print(UIFont.fontNames(forFamilyName: "Archivo Black"))
 ```
 
-`Theme.swift` asks for `ArchivoBlack-Regular` and `IBMPlexMono-Medium`. If the
-real names differ, fix them there.
-
-## Dependencies
-
-`supabase-swift`, pinned `upToNextMajorVersion` from **2.55.1** (latest at time of
-writing, released 2026-08-13). The package's own floors are iOS 16 / macOS 13,
-comfortably under this project's.
-
-Only the umbrella `Supabase` product is linked. The package also vends `Auth`,
-`PostgREST`, `Realtime`, `Storage` and `Functions` individually if the link ever
-needs narrowing.
-
-`Supa.swift` now runs on it. The four verbs (`select` / `insert` / `update` /
-`delete`) kept their shape so `Store` barely changed, and `Supa.client` is
-exposed for the things a facade would only obstruct: auth, storage, realtime.
-
-**On timestamps.** Postgres emits `timestamptz` two ways — with a six-digit
-fraction, and with none at all when it is zero. `.withFractionalSeconds`
-*requires* a fraction, so a whole-second timestamp returns nil from it; that is
-why `Supa.date(from:)` has a no-fraction fallback, and it is the branch that
-actually matters.
-
-I originally claimed the six-digit case was a latent bug that would have made
-every load throw, and wrote a test asserting Foundation could not parse it. CI
-disproved that: Foundation parses six digits fine, truncating to milliseconds.
-The old client was not broken. The test now records the real behaviour, so the
-day it changes is visible instead of silent, and `clampFraction` stays only as
-a cheap fallback for toolchains where it might not hold.
-
-Why it's being added at all: auth. Session persistence in the Keychain, token
-refresh before expiry, and retrying a 401 are all security-sensitive things not
-worth hand-rolling, and they're what replacing the anon RLS policy needs.
-Storage is the other one — document intake has to put original syllabi
-somewhere.
+Note `IBMPlexMono-Medium` reports its *family* as "IBM Plex Mono Medium", not
+"IBM Plex Mono" — Google Fonts splits weights into separate families. Only the
+PostScript name matters to `Font.custom`, but it's worth knowing before
+searching for a family that isn't there.
 
 ## Tests
 
