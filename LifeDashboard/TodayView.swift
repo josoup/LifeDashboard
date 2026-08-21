@@ -141,12 +141,24 @@ struct EventBlock: View {
         return (e - s) < 70
     }
 
+    // Pulled out of the modifier arguments: nested ternaries inline are slow to
+    // type-check and no clearer here.
+    private var titleSize: CGFloat {
+        if dense { return 8.5 }
+        return compact ? 10 : 11
+    }
+
+    private var verticalPad: CGFloat {
+        if dense { return 4 }
+        return compact ? 6 : 8
+    }
+
     var body: some View {
         MaterialBlock(material: event.material) {
             VStack(alignment: .leading, spacing: 3) {
                 if !compact && !dense { MonoLabel(text: event.kind, size: 8, opacity: 0.5) }
                 Text(event.title.uppercased())
-                    .font(.display(dense ? 8.5 : (compact ? 10 : 11)))
+                    .font(.display(titleSize))
                     .lineLimit(dense ? 3 : 2)
                     .multilineTextAlignment(.leading)
                 if !compact, !dense, let meta = metaLine {
@@ -155,7 +167,7 @@ struct EventBlock: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, dense ? 4 : 10)
-            .padding(.vertical, dense ? 4 : (compact ? 6 : 8))
+            .padding(.vertical, verticalPad)
         }
         .overlay(alignment: .topTrailing) {
             // I guessed this one — say so rather than letting it pass as fact.

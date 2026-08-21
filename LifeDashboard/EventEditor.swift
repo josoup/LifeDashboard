@@ -215,12 +215,20 @@ struct EventEditor: View {
                     .font(.mono(8.5)).foregroundStyle(Ink.canvas)
             }
             if let u = draft.updatedAt {
-                Text("Updated \(u.formatted(date: .abbreviated, time: .shortened))"
-                     + (draft.updatedBy.map { " by \($0)" } ?? ""))
+                Text(updatedLine(u))
                     .font(.mono(8.5)).foregroundStyle(Ink.w45)
             }
         }
         .padding(.top, Metric.base)
+    }
+
+    /// Built with statements rather than inline in the `Text`. Interpolation
+    /// concatenated with `optional.map { } ?? ""` is a well-known way to send
+    /// Swift's type checker exponential inside a ViewBuilder.
+    private func updatedLine(_ at: Date) -> String {
+        var line = "Updated " + at.formatted(date: .abbreviated, time: .shortened)
+        if let by = draft.updatedBy { line += " by " + by }
+        return line
     }
 
     // MARK: Commit

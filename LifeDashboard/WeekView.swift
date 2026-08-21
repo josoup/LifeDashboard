@@ -63,8 +63,9 @@ struct WeekView: View {
 
     private var rangeLabel: String {
         guard let first = days.first, let last = days.last else { return "" }
-        return first.formatted(.dateTime.month(.abbreviated).day())
-            + " — " + last.formatted(.dateTime.month(.abbreviated).day().year())
+        let a: String = first.formatted(.dateTime.month(.abbreviated).day())
+        let b: String = last.formatted(.dateTime.month(.abbreviated).day().year())
+        return a + " — " + b
     }
 
     /// A new event lands on today when today is on screen, otherwise on the

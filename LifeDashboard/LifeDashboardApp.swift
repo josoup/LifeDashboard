@@ -82,6 +82,14 @@ struct MenuBarLabel: View {
 struct MenuBarView: View {
     @Environment(Store.self) private var store
 
+    /// Statements, not an inline concatenation — see the note on
+    /// EventEditor.updatedLine.
+    static func line(at: Date, place: String?) -> String {
+        var s = at.formatted(date: .omitted, time: .shortened)
+        if let place { s += " · " + place }
+        return s
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.gutter) {
             if let n = store.next {
@@ -89,8 +97,7 @@ struct MenuBarView: View {
                 MaterialBlock(material: n.event.material) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(n.event.title.uppercased()).font(.display(14)).lineLimit(2)
-                        Text(n.start.formatted(date: .omitted, time: .shortened)
-                             + (n.event.location.map { " · \($0)" } ?? ""))
+                        Text(Self.line(at: n.start, place: n.event.location))
                             .font(.mono(9)).opacity(0.6)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
