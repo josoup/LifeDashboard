@@ -15,6 +15,11 @@ are the way they are.
 >
 > That also settles "none of this Swift has ever been compiled" further down:
 > it has now, and it needed exactly one fix (the scene-builder `#if`).
+>
+> **Superseded again (Xcode 26.6).** The hand-authored project was replaced
+> with the real one Josue created in Xcode. It is **iOS-only**, so the
+> `MenuBarExtra` surface no longer builds. BUILD.md has the details and the
+> way back.
 
 **There is no `.xcodeproj`.** The Swift files were opened as a plain folder in Xcode,
 which shows the code but has no target, no scheme, and nothing to build. Step one is

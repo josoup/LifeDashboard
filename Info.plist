@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Partial plist. GENERATE_INFOPLIST_FILE stays YES, so Xcode merges its
+	     generated keys (bundle id, versions, launch screen, orientations) on
+	     top of this. Only keys Xcode can't generate belong here.
+
+	     UIAppFonts is one of them: there is no INFOPLIST_KEY_ equivalent that
+	     produces an array, so registering bundled fonts needs a real file. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>ArchivoBlack-Regular.ttf</string>
+		<string>IBMPlexMono-Medium.ttf</string>
+	</array>
+</dict>
+</plist>

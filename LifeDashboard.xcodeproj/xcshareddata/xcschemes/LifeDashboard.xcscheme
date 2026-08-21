@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1600"
+   LastUpgradeVersion = "2660"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "1D0000000000000000000004"
+               BlueprintIdentifier = "EAD3588E30379CF2008E7BAD"
                BuildableName = "LifeDashboard.app"
                BlueprintName = "LifeDashboard"
                ReferencedContainer = "container:LifeDashboard.xcodeproj">
@@ -28,6 +28,26 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">
       <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EAD3589B30379CF4008E7BAD"
+               BuildableName = "LifeDashboardTests.xctest"
+               BlueprintName = "LifeDashboardTests"
+               ReferencedContainer = "container:LifeDashboard.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EAD358A530379CF4008E7BAD"
+               BuildableName = "LifeDashboardUITests.xctest"
+               BlueprintName = "LifeDashboardUITests"
+               ReferencedContainer = "container:LifeDashboard.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
@@ -44,7 +64,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1D0000000000000000000004"
+            BlueprintIdentifier = "EAD3588E30379CF2008E7BAD"
             BuildableName = "LifeDashboard.app"
             BlueprintName = "LifeDashboard"
             ReferencedContainer = "container:LifeDashboard.xcodeproj">
@@ -61,7 +81,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1D0000000000000000000004"
+            BlueprintIdentifier = "EAD3588E30379CF2008E7BAD"
             BuildableName = "LifeDashboard.app"
             BlueprintName = "LifeDashboard"
             ReferencedContainer = "container:LifeDashboard.xcodeproj">

@@ -1,85 +1,133 @@
 # Build
 
-The `.xcodeproj` now exists. Open `LifeDashboard.xcodeproj` and press Run.
+Open `LifeDashboard.xcodeproj` and press Run.
 
-**It compiles.** The project was hand-authored on Linux without Xcode, so this
-was the open question — it's now answered by CI rather than asserted. Run
-[32408777767](https://github.com/josoup/Hephaestus/actions/runs/32408777767)
-on `macos-15` / Xcode 16.4 built **both platforms clean on the first attempt**:
-all six source files through `SwiftCompile`, linked, `** BUILD SUCCEEDED **`.
+## Whose project this is
 
-So the Swift in this folder — which the handoff correctly warned had never been
-through a compiler — is no longer an unknown. What has *not* happened is a
-human opening the project in the Xcode UI or running the app against live data.
-Nothing has rendered a pixel yet.
+This is **your** Xcode 26.6 project, not the one I hand-authored on Linux. That
+one has been deleted — keeping two `.xcodeproj` files named the same thing in
+one folder is how people spend an afternoon debugging the wrong target. Its
+history is in git if anything needs recovering.
 
-## What the project is
+Migrating to it changed three things that matter:
 
-One target, `LifeDashboard`, that builds for **both iOS and macOS** — the Xcode 16
-"Multiplatform App" shape, not two targets. `SDKROOT = auto` with
-`SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"`.
-
-| Setting | Value | Why |
+| | Mine (deleted) | Yours (now live) |
 |---|---|---|
-| iOS deployment | 17.0 | `@Observable`, `@Environment(Store.self)` |
-| macOS deployment | 14.0 | `MenuBarExtra` with `.menuBarExtraStyle(.window)` |
-| Swift version | 5.0 | Swift 6 strict concurrency rejects `@State private var store = Store()` on a `@MainActor` class. Raise it deliberately, not by accident |
-| Bundle id | `com.josuelaurore.lifedashboard` | Distinct from Hephaestus (`com.josuelaurore.hephaestus`) |
-| Team | SGL8MGZNZV | Same team as Hephaestus |
-| Device family | `1,2` | iPhone + iPad, per the three-surfaces plan |
+| Platforms | iOS **and** macOS | **iOS only** |
+| iOS deployment | 17.0 | **26.5** |
+| Test targets | none | unit + UI |
 
-`Sources/` and `Resources/` are **file-system synchronized groups** (Xcode 16,
-`objectVersion = 77`). Any file you drop into either folder joins the target
-automatically — no dragging, no target-membership checkbox, no pbxproj edit.
-That is the whole reason the fonts step below is one action instead of six.
+### The macOS surface is gone, and that's a real loss
 
-## The two things a human at a Mac still has to do
+`SDKROOT = iphoneos` with no macOS in `SUPPORTED_PLATFORMS`, so every
+`#if os(macOS)` block now compiles out. That includes **the entire `MenuBarExtra`
+surface** — `MenuBarLabel`, `MenuBarView`, the "what's next" line in the menu
+bar. README.md calls this "the Spotify-shaped part" and one of the three
+surfaces; right now the code is still in `LifeDashboardApp.swift` but nothing
+builds it.
 
-### 1. Fonts — the only real setup step
+Nothing is lost from the repo and nothing needs rewriting — turning it back on
+is a build-settings change (`SDKROOT = auto`, add `macosx` to
+`SUPPORTED_PLATFORMS`, set `MACOSX_DEPLOYMENT_TARGET`, restore the sandbox
+entitlement for outgoing connections). It is *not* on right now. Say the word.
 
-Not bundled; they're licensed downloads, not mine to commit.
+### iOS 26.5 is a high floor
+
+Your choice, and the code is compatible — everything it uses landed in iOS 17.
+Worth knowing it means the app only installs on iOS 26.5 or newer, and that it
+forces CI onto an Xcode 26 runner image.
+
+## What I kept from your project
+
+Everything. Your build settings are untouched except for one added line
+(`INFOPLIST_FILE`, below). `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and
+`SWIFT_APPROACHABLE_CONCURRENCY = YES` are yours and they're a better answer to
+the concurrency problem than the Swift 5 mode I'd picked — with default MainActor
+isolation, `@State private var store = Store()` against a `@MainActor` class
+stops being a fight.
+
+One consequence worth noting: under default MainActor isolation, `Supa`'s static
+methods are MainActor-isolated too, so JSON decoding happens on the main actor.
+At 28 rows that is not worth fixing. If a table ever gets big, mark those
+methods `nonisolated`.
+
+## Layout
+
+Your synchronized root group is `path = LifeDashboard`, so sources live one
+level below the project:
+
+```
+LifeDashboard/                  <- project dir
+├── LifeDashboard.xcodeproj/
+├── LifeDashboard/              <- synchronized group, app target
+│   ├── *.swift  (9 files)
+│   ├── Assets.xcassets/
+│   └── Fonts/                  <- fonts go here
+├── LifeDashboardTests/         <- synchronized group, unit tests
+├── LifeDashboardUITests/       <- synchronized group, UI tests
+└── Info.plist                  <- partial, merged
+```
+
+Synchronized groups mean **any file dropped into those folders joins the target
+automatically** — no dragging, no target-membership checkbox. That's what makes
+the fonts step one action.
+
+`Info.plist` sits *outside* the synchronized folder on purpose, so it's never
+picked up as a bundle resource.
+
+## The one project change I made
+
+`GENERATE_INFOPLIST_FILE` stays `YES`, and `INFOPLIST_FILE = Info.plist` was
+added to both app-target configurations. Xcode merges the two: your generated
+keys still get produced, and the file supplies what generation can't.
+
+That's needed for exactly one key. `UIAppFonts` is an **array**, and there is no
+`INFOPLIST_KEY_` build setting that produces an array, so bundled fonts cannot be
+registered from build settings alone.
+
+## The one thing a human at a Mac still has to do
+
+Fonts. They're licensed downloads, not mine to commit.
 
 1. Download **Archivo Black** and **IBM Plex Mono** from Google Fonts.
 2. Drop `ArchivoBlack-Regular.ttf` and `IBMPlexMono-Medium.ttf` into
-   `Resources/Fonts/`.
+   `LifeDashboard/Fonts/`.
 
-That's it. `Config/Info.plist` already declares both under `UIAppFonts`, and
-`ATSApplicationFontsPath` is set for macOS. The synchronized group adds them to
-the resources phase on its own.
+`Info.plist` already declares both filenames. The synchronized group adds them
+to the resources phase on its own.
 
 **Verify they actually resolved.** If a PostScript name doesn't match, SwiftUI
-falls back to the system font *silently* and the design looks wrong for a reason
+falls back to the system font *silently*, and the design looks wrong for a reason
 that has nothing to do with the design. Check before blaming the layout:
 
 ```swift
-// iOS
 print(UIFont.fontNames(forFamilyName: "Archivo Black"))
-// macOS
-print(NSFontManager.shared.availableMembers(ofFontFamily: "Archivo Black") ?? [])
 ```
 
-The code asks for `ArchivoBlack-Regular` and `IBMPlexMono-Medium` in
-`Theme.swift`. If the real names differ, fix them there.
+`Theme.swift` asks for `ArchivoBlack-Regular` and `IBMPlexMono-Medium`. If the
+real names differ, fix them there.
 
-### 2. Signing
+## Tests
 
-`CODE_SIGN_STYLE = Automatic` with the team set, so it should resolve on first
-open. If it doesn't, it's a device/provisioning prompt, not a project problem.
+`LifeDashboardTests` covers the pure logic — time parsing, occurrence and break
+suppression, the overlap layout, deliverable countdowns. Two of those exist
+because HANDOFF.md flags them as things not to "fix":
 
-## Already handled — don't redo
+- `CalEvent.minutes(from:)` must accept both `"08:30"` and `"08:30:00"`.
+- `v_upcoming_deliverables.hours_left` is null for undated rows, and null must
+  not render as critical.
 
-- **macOS sandbox → outgoing connections.** `Config/LifeDashboard.entitlements`
-  sets `com.apple.security.network.client`, applied via
-  `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]` so the iOS build never sees a macOS-only
-  entitlement (which would fail provisioning).
-- **`LSUIElement`** is present in Info.plist set to `false`. Flip it to `true`
-  for a menu-bar-only Mac app with no Dock icon.
-- **Asset catalog** exists with `AppIcon` (empty) and `AccentColor` (`#E4DAC6`,
-  the canvas tone the app tints with). No icon art yet — that's a warning, not
-  an error.
-- **Shared scheme** is checked in at
-  `LifeDashboard.xcodeproj/xcshareddata/xcschemes/LifeDashboard.xcscheme`, so
-  `xcodebuild -scheme LifeDashboard` works from the CLI.
+`LifeDashboardUITests` only asserts the app launches. Anything more would be
+asserting against your real schedule over the network.
+
+CI runs the unit bundle and compiles both. It does **not** run the UI test —
+that launches the app against live Supabase.
+
+## Signing
+
+`CODE_SIGN_STYLE = Automatic`, team SGL8MGZNZV. Bundle id is `me.LifeDashboard`,
+which is Xcode's default from your org identifier rather than something chosen —
+rename it if you care, but nothing depends on it while this stays personal.
 
 ## Source change made here
 
@@ -90,7 +138,7 @@ both continued a modifier chain (`.defaultSize`) *and* opened a new statement
 private `mainWindow` property where each platform branch resolves `some Scene`
 on its own. Behaviour is identical.
 
-Everything else is as handed off, and everything else compiled unchanged.
+Everything else is as handed off.
 
 ## Checked against the live schema
 

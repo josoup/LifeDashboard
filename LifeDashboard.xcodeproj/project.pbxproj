@@ -6,38 +6,63 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		EAD3589D30379CF4008E7BAD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EAD3588730379CF2008E7BAD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD3588E30379CF2008E7BAD;
+			remoteInfo = LifeDashboard;
+		};
+		EAD358A730379CF4008E7BAD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EAD3588730379CF2008E7BAD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD3588E30379CF2008E7BAD;
+			remoteInfo = LifeDashboard;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		1D0000000000000000000005 /* LifeDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1D0000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		1D0000000000000000000013 /* LifeDashboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LifeDashboard.entitlements; sourceTree = "<group>"; };
-		1D0000000000000000000014 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		1D0000000000000000000015 /* HANDOFF.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = HANDOFF.md; sourceTree = "<group>"; };
-		1D0000000000000000000016 /* SPEC.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SPEC.md; sourceTree = "<group>"; };
+		EAD3588F30379CF2008E7BAD /* LifeDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAD3589C30379CF4008E7BAD /* LifeDashboardTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LifeDashboardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAD358A630379CF4008E7BAD /* LifeDashboardUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LifeDashboardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1D0000000000000000000009 /* Sources */ = {
+		EAD3589130379CF2008E7BAD /* LifeDashboard */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Sources;
+			path = LifeDashboard;
 			sourceTree = "<group>";
 		};
-		1D000000000000000000000A /* Resources */ = {
+		EAD3589F30379CF4008E7BAD /* LifeDashboardTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Resources;
+			path = LifeDashboardTests;
+			sourceTree = "<group>";
+		};
+		EAD358A930379CF4008E7BAD /* LifeDashboardUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LifeDashboardUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		1D0000000000000000000007 /* Frameworks */ = {
+		EAD3588C30379CF2008E7BAD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD3589930379CF4008E7BAD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD358A330379CF4008E7BAD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -47,106 +72,157 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1D0000000000000000000002 = {
+		EAD3588630379CF2008E7BAD = {
 			isa = PBXGroup;
 			children = (
-				1D0000000000000000000009 /* Sources */,
-				1D000000000000000000000A /* Resources */,
-				1D0000000000000000000011 /* Config */,
-				1D0000000000000000000017 /* Docs */,
-				1D0000000000000000000003 /* Products */,
+				EAD3589130379CF2008E7BAD /* LifeDashboard */,
+				EAD3589F30379CF4008E7BAD /* LifeDashboardTests */,
+				EAD358A930379CF4008E7BAD /* LifeDashboardUITests */,
+				EAD3589030379CF2008E7BAD /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		1D0000000000000000000003 /* Products */ = {
+		EAD3589030379CF2008E7BAD /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1D0000000000000000000005 /* LifeDashboard.app */,
+				EAD3588F30379CF2008E7BAD /* LifeDashboard.app */,
+				EAD3589C30379CF4008E7BAD /* LifeDashboardTests.xctest */,
+				EAD358A630379CF4008E7BAD /* LifeDashboardUITests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		1D0000000000000000000011 /* Config */ = {
-			isa = PBXGroup;
-			children = (
-				1D0000000000000000000012 /* Info.plist */,
-				1D0000000000000000000013 /* LifeDashboard.entitlements */,
-			);
-			path = Config;
-			sourceTree = "<group>";
-		};
-		1D0000000000000000000017 /* Docs */ = {
-			isa = PBXGroup;
-			children = (
-				1D0000000000000000000014 /* README.md */,
-				1D0000000000000000000015 /* HANDOFF.md */,
-				1D0000000000000000000016 /* SPEC.md */,
-			);
-			name = Docs;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1D0000000000000000000004 /* LifeDashboard */ = {
+		EAD3588E30379CF2008E7BAD /* LifeDashboard */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1D000000000000000000000C /* Build configuration list for PBXNativeTarget "LifeDashboard" */;
+			buildConfigurationList = EAD358B030379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboard" */;
 			buildPhases = (
-				1D0000000000000000000006 /* Sources */,
-				1D0000000000000000000007 /* Frameworks */,
-				1D0000000000000000000008 /* Resources */,
+				EAD3588B30379CF2008E7BAD /* Sources */,
+				EAD3588C30379CF2008E7BAD /* Frameworks */,
+				EAD3588D30379CF2008E7BAD /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				1D0000000000000000000009 /* Sources */,
-				1D000000000000000000000A /* Resources */,
+				EAD3589130379CF2008E7BAD /* LifeDashboard */,
 			);
 			name = LifeDashboard;
 			packageProductDependencies = (
 			);
 			productName = LifeDashboard;
-			productReference = 1D0000000000000000000005 /* LifeDashboard.app */;
+			productReference = EAD3588F30379CF2008E7BAD /* LifeDashboard.app */;
 			productType = "com.apple.product-type.application";
+		};
+		EAD3589B30379CF4008E7BAD /* LifeDashboardTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAD358B330379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboardTests" */;
+			buildPhases = (
+				EAD3589830379CF4008E7BAD /* Sources */,
+				EAD3589930379CF4008E7BAD /* Frameworks */,
+				EAD3589A30379CF4008E7BAD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EAD3589E30379CF4008E7BAD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EAD3589F30379CF4008E7BAD /* LifeDashboardTests */,
+			);
+			name = LifeDashboardTests;
+			packageProductDependencies = (
+			);
+			productName = LifeDashboardTests;
+			productReference = EAD3589C30379CF4008E7BAD /* LifeDashboardTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EAD358A530379CF4008E7BAD /* LifeDashboardUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAD358B630379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboardUITests" */;
+			buildPhases = (
+				EAD358A230379CF4008E7BAD /* Sources */,
+				EAD358A330379CF4008E7BAD /* Frameworks */,
+				EAD358A430379CF4008E7BAD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EAD358A830379CF4008E7BAD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EAD358A930379CF4008E7BAD /* LifeDashboardUITests */,
+			);
+			name = LifeDashboardUITests;
+			packageProductDependencies = (
+			);
+			productName = LifeDashboardUITests;
+			productReference = EAD358A630379CF4008E7BAD /* LifeDashboardUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		1D0000000000000000000001 /* Project object */ = {
+		EAD3588730379CF2008E7BAD /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 1600;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
 				TargetAttributes = {
-					1D0000000000000000000004 = {
-						CreatedOnToolsVersion = 16.0;
+					EAD3588E30379CF2008E7BAD = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					EAD3589B30379CF4008E7BAD = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = EAD3588E30379CF2008E7BAD;
+					};
+					EAD358A530379CF4008E7BAD = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = EAD3588E30379CF2008E7BAD;
 					};
 				};
 			};
-			buildConfigurationList = 1D000000000000000000000B /* Build configuration list for PBXProject "LifeDashboard" */;
+			buildConfigurationList = EAD3588A30379CF2008E7BAD /* Build configuration list for PBXProject "LifeDashboard" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = 1D0000000000000000000002;
+			mainGroup = EAD3588630379CF2008E7BAD;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 1D0000000000000000000003 /* Products */;
+			productRefGroup = EAD3589030379CF2008E7BAD /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				1D0000000000000000000004 /* LifeDashboard */,
+				EAD3588E30379CF2008E7BAD /* LifeDashboard */,
+				EAD3589B30379CF4008E7BAD /* LifeDashboardTests */,
+				EAD358A530379CF4008E7BAD /* LifeDashboardUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		1D0000000000000000000008 /* Resources */ = {
+		EAD3588D30379CF2008E7BAD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD3589A30379CF4008E7BAD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD358A430379CF4008E7BAD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -156,7 +232,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1D0000000000000000000006 /* Sources */ = {
+		EAD3588B30379CF2008E7BAD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD3589830379CF4008E7BAD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD358A230379CF4008E7BAD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -165,21 +255,56 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		EAD3589E30379CF4008E7BAD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD3588E30379CF2008E7BAD /* LifeDashboard */;
+			targetProxy = EAD3589D30379CF4008E7BAD /* PBXContainerItemProxy */;
+		};
+		EAD358A830379CF4008E7BAD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD3588E30379CF2008E7BAD /* LifeDashboard */;
+			targetProxy = EAD358A730379CF4008E7BAD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		1D000000000000000000000D /* Debug */ = {
+		EAD358AE30379CF4008E7BAD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -191,140 +316,270 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		1D000000000000000000000E /* Release */ = {
+		EAD358AF30379CF4008E7BAD /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		1D000000000000000000000F /* Debug */ = {
+		EAD358B130379CF4008E7BAD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Config/LifeDashboard.entitlements;
-				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = SGL8MGZNZV;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
-					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.josuelaurore.lifedashboard;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTS_MACCATALYST = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
-		1D0000000000000000000010 /* Release */ = {
+		EAD358B230379CF4008E7BAD /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Config/LifeDashboard.entitlements;
-				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = SGL8MGZNZV;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
-					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.josuelaurore.lifedashboard;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTS_MACCATALYST = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		EAD358B430379CF4008E7BAD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboardTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LifeDashboard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LifeDashboard";
+			};
+			name = Debug;
+		};
+		EAD358B530379CF4008E7BAD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboardTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LifeDashboard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LifeDashboard";
+			};
+			name = Release;
+		};
+		EAD358B730379CF4008E7BAD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboardUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LifeDashboard;
+			};
+			name = Debug;
+		};
+		EAD358B830379CF4008E7BAD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SGL8MGZNZV;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.LifeDashboardUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LifeDashboard;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1D000000000000000000000B /* Build configuration list for PBXProject "LifeDashboard" */ = {
+		EAD3588A30379CF2008E7BAD /* Build configuration list for PBXProject "LifeDashboard" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1D000000000000000000000D /* Debug */,
-				1D000000000000000000000E /* Release */,
+				EAD358AE30379CF4008E7BAD /* Debug */,
+				EAD358AF30379CF4008E7BAD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		1D000000000000000000000C /* Build configuration list for PBXNativeTarget "LifeDashboard" */ = {
+		EAD358B030379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboard" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1D000000000000000000000F /* Debug */,
-				1D0000000000000000000010 /* Release */,
+				EAD358B130379CF4008E7BAD /* Debug */,
+				EAD358B230379CF4008E7BAD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EAD358B330379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboardTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EAD358B430379CF4008E7BAD /* Debug */,
+				EAD358B530379CF4008E7BAD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EAD358B630379CF4008E7BAD /* Build configuration list for PBXNativeTarget "LifeDashboardUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EAD358B730379CF4008E7BAD /* Debug */,
+				EAD358B830379CF4008E7BAD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 1D0000000000000000000001 /* Project object */;
+	rootObject = EAD3588730379CF2008E7BAD /* Project object */;
 }
