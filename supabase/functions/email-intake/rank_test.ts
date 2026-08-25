@@ -1,80 +1,11 @@
+// Ranking and the transactional short-circuit. Proposal validation is not
+// tested here — it belongs to ../_shared/extraction.ts and its own suite.
+//
 // node:assert is built into Deno — no registry fetch, so the suite runs in a
 // sandbox with no network and in CI without a warm module cache.
-import { strictEqual as assertEquals, throws } from "node:assert/strict";
+import { strictEqual as assertEquals } from "node:assert/strict";
 
-function assertThrows(fn: () => unknown, _ctor?: unknown, includes?: string) {
-  throws(fn, (e: unknown) => {
-    if (includes && !(e as Error).message.includes(includes)) {
-      throw new Error(`expected message to include ${JSON.stringify(includes)}, got ${JSON.stringify((e as Error).message)}`);
-    }
-    return true;
-  });
-}
-import { ContractError, toExtractionRow, validateProposal } from "./contract.ts";
 import { bulkScore, transactionalSkip } from "./rank.ts";
-
-const ok = {
-  type: "deliverable",
-  title: "First paper due 2 Oct",
-  commit: { course_code: "POLS H171A", due_at: "2026-10-02T23:59:00Z", weight: 0.3 },
-  detail: "7 pages",
-  assumed: [],
-  evidence: { page: null, quote: "First Paper due Friday, 2 October." },
-  confidence: 0.95,
-};
-
-Deno.test("accepts a well-formed proposal", () => {
-  const p = validateProposal(ok, 0);
-  assertEquals(p.type, "deliverable");
-  assertEquals(p.v, 1);
-});
-
-Deno.test("rejects a ninth type", () => {
-  // The DB CHECK would reject this anyway; failing here gives a readable error
-  // instead of a Postgres constraint violation mid-batch.
-  assertThrows(() => validateProposal({ ...ok, type: "reminder" }, 0), ContractError, "not one of");
-});
-
-Deno.test("rejects out-of-range confidence", () => {
-  assertThrows(() => validateProposal({ ...ok, confidence: 1.4 }, 0), ContractError, "0..1");
-  assertThrows(() => validateProposal({ ...ok, confidence: "high" }, 0), ContractError);
-});
-
-Deno.test("rejects a proposal with no evidence quote", () => {
-  // Provenance is principle 1: a proposal that cannot point at its source is
-  // exactly what makes an over-capturing system untrustworthy.
-  assertThrows(
-    () => validateProposal({ ...ok, evidence: { page: null, quote: "  " } }, 0),
-    ContractError,
-    "evidence.quote",
-  );
-  assertThrows(() => validateProposal({ ...ok, evidence: {} }, 0), ContractError);
-});
-
-Deno.test("rounds confidence to the numeric(3,2) the column stores", () => {
-  // Otherwise 0.615 reads back as 0.62 and a confidence-ordered queue lies.
-  assertEquals(validateProposal({ ...ok, confidence: 0.615 }, 0).confidence, 0.62);
-});
-
-Deno.test("preserves email-only evidence fields", () => {
-  const p = validateProposal(
-    { ...ok, evidence: { ...ok.evidence, message_id: "abc", from: "x@y.z", link: "http://d" } },
-    0,
-  );
-  assertEquals(p.evidence.message_id, "abc");
-  assertEquals(p.evidence.link, "http://d");
-});
-
-Deno.test("extraction rows are always pending and carry source_id", () => {
-  const row = toExtractionRow(validateProposal(ok, 0), "src-1");
-  assertEquals(row.status, "pending");
-  assertEquals(row.source_id, "src-1");
-  assertEquals(row.type, "deliverable");
-  // type and confidence are columns, not payload keys
-  assertEquals("type" in row.payload, false);
-  assertEquals("confidence" in row.payload, false);
-  assertEquals((row.payload as { title: string }).title, "First paper due 2 Oct");
-});
 
 // ------------------------------------------------------------------ ranking
 

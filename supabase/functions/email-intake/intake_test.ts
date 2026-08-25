@@ -105,10 +105,20 @@ const POLS171 = {
   linked_text: "Political Science 171 ... First Paper due Friday, 2 October.",
   proposals: [{
     type: "deliverable",
-    title: "POLS 171 first paper (7 pages) due Fri 2 Oct",
-    commit: { course_code: "POLS H171A", due_at: "2026-10-02T23:59:00Z", weight: 0.3 },
+    title: "POLS H171A first paper due Fri 2 Oct",
+    // commit mirrors the deliverables columns, per docs/EXTRACTIONS.md — kind
+    // from DELIVERABLE_KINDS, course_code never a uuid, weight/est_hours as the
+    // table names them.
+    commit: {
+      title: "First paper",
+      kind: "paper",
+      course_code: "POLS H171A",
+      due_at: "2026-10-02T23:59:00Z",
+      weight: 30,
+      est_hours: 12,
+    },
     detail: "7 pages, submitted by email",
-    assumed: ["due_at"],
+    assumed: ["est_hours"],
     evidence: { page: null, quote: "First Paper due Friday, 2 October." },
     confidence: 0.95,
   }],

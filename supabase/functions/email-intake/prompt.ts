@@ -3,8 +3,38 @@
 // Shared verbatim by both extractor paths (`claude -p` on the Mac, and the
 // Claude API inside the function) so the two cannot drift into producing
 // different rows from the same email.
+//
+// The commit vocabulary below is NOT ours to choose — it comes from
+// ../_shared/extraction.ts, which docs/EXTRACTIONS.md names as authoritative,
+// and it mirrors the destination tables' columns so approving is a mechanical
+// insert. Fields are generated from ALLOWED rather than retyped, so this prompt
+// cannot fall behind the validator.
 
-import { EXTRACTION_TYPES } from "./contract.ts";
+import {
+  ALLOWED,
+  DELIVERABLE_KINDS,
+  EVENT_KINDS,
+  EXTRACTION_TYPES,
+  OPPORTUNITY_KINDS,
+  PROPOSALS_SCHEMA,
+} from "../_shared/extraction.ts";
+
+export { PROPOSALS_SCHEMA };
+
+const typeLines = [
+  ["commitment", "dated, goes on the timeline (a class block, a meeting, a practice)"],
+  ["deliverable", "graded work a COURSE owns — needs course_code, or it is a task"],
+  ["task", "an action you owe someone. May carry due_at and course_code"],
+  ["opportunity", "a soft window: hackathon, internship, talk, grant, meetup"],
+  ["person", "who reached out, what they offered, what is owed them"],
+  ["fact", "room change, policy, deadline shift. No action, but findable later"],
+  ["idea", "a paper, tool or technique worth remembering for a project"],
+  ["change", "modifies something already in the system"],
+] as const;
+
+const vocabulary = typeLines
+  .map(([t, gloss]) => `  ${t.padEnd(12)} ${gloss}\n${" ".repeat(16)}commit: ${ALLOWED[t].join(", ")}`)
+  .join("\n");
 
 export const SYSTEM_PROMPT = `
 You read one email and propose typed rows for a personal dashboard's review queue.
@@ -18,78 +48,59 @@ CAPTURE POSTURE — over-capture, prune weekly.
 Propose anything plausibly relevant: something to do, know, or remember. A
 proposal that turns out to be noise costs one tap to reject. A missed deadline
 costs a real-world failure. Those are not symmetric. Lean toward proposing.
-Mailing-list and bulk mail is READ, not skipped — the fact that something
-arrived via a digest, a no-reply address or a listserv says nothing about
-whether it matters. Rank your confidence honestly instead.
+Mailing-list and bulk mail is READ, not skipped — arriving via a digest, a
+no-reply address or a listserv says nothing about whether it matters. Rank your
+confidence honestly instead.
 
 But do not manufacture rows. An email that genuinely implies nothing gets an
 empty array. Zero proposals is a correct answer and a common one.
 
-TYPES — exactly these ${EXTRACTION_TYPES.length}, no others:
-  commitment  - dated, belongs on the timeline (a class block, a meeting, a practice)
-  deliverable - has a due date and effort (assignment, exam, paper, milestone)
-  task        - an undated action owed to someone
-  opportunity - a soft window: hackathon, internship, talk, grant, meetup
-  person      - who reached out, what they offered, what is owed them
-  fact        - room change, policy, deadline shift. No action, but findable later
-  idea        - a paper, tool or technique worth remembering for a project
-  change      - modifies something already in the system
+TYPES — exactly these ${EXTRACTION_TYPES.length}. For each, \`commit\` may contain ONLY the listed
+fields. A field outside the list is rejected before it reaches the database.
 
-FIELDS.
-title     One line, scannable, specific. "First paper due 2 Oct" not
-          "Paper assignment mentioned in course syllabus". This IS the queue row.
-commit    The typed fields for this type. Use ISO 8601 for dates and datetimes.
-          Include course_code when the email names a course. Omit what you
-          do not know rather than guessing a filler value.
-detail    One clause of context, or null. Not a sentence, never a paragraph.
-assumed   Names of fields in commit you INFERRED rather than read. If the
-          source did not state the weight and you estimated it, "weight" goes
-          here. This is load-bearing: it is how a guess is stopped from
-          rendering as fact.
-evidence  quote: a VERBATIM span from the email or its linked document that
-          supports this proposal. Never paraphrase it. A proposal whose quote
-          does not actually appear in the source is worse than no proposal.
-confidence 0..1, and mean it. Below 0.4 = speculative, flag it in detail.
-          Above 0.9 = the source states this outright.
+${vocabulary}
 
-Return ONLY the JSON object. No preamble, no markdown fence, no commentary.
+HARD RULES.
+
+1. NEVER emit a UUID or any id. You cannot know them. Courses are named by
+   course_code ("MATH H215A" — the registrar's code, including the campus
+   letter, not a colloquial short form like "MATH 215"). Change targets are
+   named by target_title. The queue resolves both when Josue approves.
+
+2. A deliverable MUST have course_code. That is what makes it a deliverable
+   rather than a task: the deliverables table demands a course or project owns
+   it. Graded, weighted, on a syllabus -> deliverable. Everything else you owe,
+   including work with a deadline -> task, which may still carry due_at and
+   course_code.
+
+3. \`kind\` is CHECK-constrained where it applies:
+   commitment  : ${EVENT_KINDS.join(", ")}
+   deliverable : ${DELIVERABLE_KINDS.join(", ")}
+   opportunity : ${OPPORTUNITY_KINDS.join(", ")}
+
+4. A commitment needs either on_date (one-off) or days (recurring, e.g.
+   ["MO","WE"] with from_date/to_date). Neither means it renders on no day.
+
+5. evidence.quote is VERBATIM from the email or its linked document. Never
+   paraphrase. The reviewer confirms the claim from the quote alone — that is
+   what makes the sweep fast. Set evidence.page to null for email.
+
+6. \`assumed\` lists every key in \`commit\` you INFERRED rather than read. If the
+   source did not state the weight and you estimated it, "assumed":["weight"].
+   Every name in assumed must actually be a key in commit. An empty array is a
+   positive claim that every field was read verbatim — do not pad it, do not
+   omit it. This is what stops a guess rendering as fact.
+
+7. title is one scannable line under ~80 characters. "First paper due 2 Oct"
+   not "Paper assignment mentioned in the course syllabus". detail is one
+   clause on why it matters, or null. Never a paragraph.
+
+8. confidence 0..1, and mean it. Below 0.4 is speculative — say so in detail.
+   Above 0.9 means the source states it outright.
+
+Dates are ISO 8601. Times are "HH:MM". Return ONLY the JSON object — no
+preamble, no markdown fence, no commentary.
 `.trim();
-
-/** JSON Schema for the proposal batch. Used as `output_config.format` on the
- *  API path, and inlined into the prompt on the `claude -p` path where
- *  constrained decoding is not available. */
-export const OUTPUT_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["proposals"],
-  properties: {
-    proposals: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["type", "title", "commit", "detail", "assumed", "evidence", "confidence"],
-        properties: {
-          type: { type: "string", enum: [...EXTRACTION_TYPES] },
-          title: { type: "string", minLength: 1 },
-          commit: { type: "object", additionalProperties: true },
-          detail: { type: ["string", "null"] },
-          assumed: { type: "array", items: { type: "string" } },
-          evidence: {
-            type: "object",
-            additionalProperties: true,
-            required: ["quote"],
-            properties: {
-              quote: { type: "string", minLength: 1 },
-              page: { type: ["number", "null"] },
-            },
-          },
-          confidence: { type: "number", minimum: 0, maximum: 1 },
-        },
-      },
-    },
-  },
-} as const;
 
 export interface EmailForPrompt {
   from: string;

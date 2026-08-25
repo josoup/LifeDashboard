@@ -46,15 +46,17 @@ attachment, the followed text is stored in `sources.full_text` and the URI in
 
 ## The payload contract
 
-The envelope — `{v, title, commit, detail, assumed[], evidence{page, quote}}` —
-belongs to the syllabus/document intake session. It was read back off the live
-`extractions` table rather than invented here, and this function consumes it
-without changing it. Email adds three keys inside `evidence` (`message_id`,
-`from`, `link`); a renderer keyed on `page`/`quote` is unaffected, and `page`
-stays null for email.
+`../_shared/extraction.ts` is authoritative — see `docs/EXTRACTIONS.md`. This
+function imports `validate()`, `toRow()` and `PROPOSALS_SCHEMA` from it rather
+than keeping a second copy, and `prompt.ts` generates its per-type field lists
+from `ALLOWED` so the prompt cannot fall behind the validator.
 
-`assumed[]` is load-bearing: it names the fields the model inferred rather than
-read, which is what stops a guess rendering as fact in the queue.
+Email adds three keys inside `evidence` — `message_id`, `from`, `link` — stamped
+by the function, not by the model. `Evidence` there is a closed type, so the
+widening lives here as one named `EmailEvidence` type rather than as an edit to
+another session's contract. `validate()` constrains `commit` keys only, jsonb
+keeps the extra keys, and a queue card reading `quote`/`page` is unaffected.
+`page` stays null for email.
 
 ## Request
 
@@ -97,11 +99,13 @@ endpoint that calls a paid API lets anyone spend Josue's credits.
 ## Tests
 
 ```sh
-deno test --allow-net --allow-env --allow-read supabase/functions/email-intake/
+deno test --allow-all --config supabase/functions/email-intake/deno.json \
+  supabase/functions/email-intake/
 ```
 
-25 tests: contract validation, ranking, the transactional rules, `db.ts` against
-a PostgREST double, and the whole flow end to end.
+18 tests: ranking, the transactional rules, `db.ts` against a PostgREST double,
+and the whole flow end to end. Proposal validation is not retested here — it
+belongs to `_shared/extraction_test.ts` (`node --experimental-strip-types`).
 
 ## What is NOT verified
 

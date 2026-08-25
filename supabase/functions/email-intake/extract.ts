@@ -12,28 +12,9 @@
 // ANTHROPIC_API_KEY and runs it once. Do not report it as verified.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-
-import { EXTRACTION_TYPES, type Proposal, validateProposal } from "./contract.ts";
+import { type Proposal, PROPOSALS_SCHEMA, validate } from "../_shared/extraction.ts";
 import { type EmailForPrompt, renderEmail, SYSTEM_PROMPT } from "./prompt.ts";
 
-const ProposalSchema = z.object({
-  type: z.enum(EXTRACTION_TYPES),
-  title: z.string(),
-  commit: z.record(z.string(), z.unknown()),
-  detail: z.string().nullable(),
-  assumed: z.array(z.string()),
-  // looseObject, not object: Zod 4 strips unknown keys by default, which would
-  // silently drop the email-only evidence fields (message_id, from, link).
-  evidence: z.looseObject({
-    quote: z.string(),
-    page: z.number().nullable().optional(),
-  }),
-  confidence: z.number().min(0).max(1),
-});
-
-const BatchSchema = z.object({ proposals: z.array(ProposalSchema) });
 
 export interface ExtractResult {
   proposals: Proposal[];
@@ -54,7 +35,9 @@ export async function extractViaApi(
     // budget_tokens form is rejected with a 400 on Opus 5.
     thinking: { type: "adaptive" },
     messages: [{ role: "user", content: renderEmail(email) }],
-    output_config: { format: zodOutputFormat(BatchSchema) },
+    // The authoritative JSON Schema, not a local re-declaration — a second
+    // copy would drift from the validator it is supposed to satisfy.
+    output_config: { format: { type: "json_schema", schema: PROPOSALS_SCHEMA } },
   });
 
   // Guard stop_reason before touching content. A refusal returns HTTP 200 with
@@ -68,11 +51,16 @@ export async function extractViaApi(
     );
   }
 
-  const parsed = response.parsed_output;
+  const parsed = response.parsed_output as { proposals: Proposal[] } | null;
   if (!parsed) throw new Error("structured output did not parse");
 
-  return {
-    proposals: parsed.proposals.map((p, i) => validateProposal(p, i)),
-    model: response.model,
-  };
+  // Constrained decoding guarantees the shape, not the semantics — course_code
+  // on a deliverable, a legal kind, assumed naming real fields. Those are
+  // validate()'s job and it still runs.
+  for (const [i, p] of parsed.proposals.entries()) {
+    const problems = validate(p);
+    if (problems.length) throw new Error(`proposal[${i}]: ${problems.join("; ")}`);
+  }
+
+  return { proposals: parsed.proposals, model: response.model };
 }

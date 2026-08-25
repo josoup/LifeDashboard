@@ -20,7 +20,35 @@
 // Both produce byte-identical rows, so switching is a config change and never a
 // migration.
 
-import { type Proposal, toExtractionRow, validateProposal, ContractError } from "./contract.ts";
+import { type Evidence, type Proposal, toRow, validate } from "../_shared/extraction.ts";
+
+/** Email provenance, carried alongside the contract's `quote`/`page`.
+ *
+ *  `Evidence` in ../_shared/extraction.ts is closed, and widening it there
+ *  would be editing another session's contract. These keys are additive at
+ *  runtime — jsonb keeps them, `validate()` only constrains `commit` keys, and
+ *  a queue card reading quote/page is unaffected. So the widening lives here,
+ *  as one named type and one cast, rather than as a change to the contract. */
+type EmailEvidence = Evidence & {
+  message_id: string;
+  from: string;
+  link?: string;
+};
+
+/** Raised when a supplied proposal fails the shared contract. Carried as a
+ *  distinct type so the pre-flight pass can answer 400 for the whole request
+ *  rather than filing a caller bug as a per-email runtime error. */
+class ContractError extends Error {}
+
+/** Run the authoritative validator and raise on the first bad proposal. */
+function checkProposal(raw: unknown, i: number, messageId: string): Proposal {
+  const p = raw as Proposal;
+  const problems = validate(p);
+  if (problems.length) {
+    throw new ContractError(`${messageId} proposal[${i}]: ${problems.join("; ")}`);
+  }
+  return p;
+}
 import { bulkScore, type EmailHeaders, transactionalSkip } from "./rank.ts";
 import { type DbConfig, insertExtractions, insertSource, supersedePending, updateSource } from "./db.ts";
 import { extractViaApi } from "./extract.ts";
@@ -159,9 +187,8 @@ async function handleEmail(
       }, { apiKey });
       proposals = out.proposals;
     } else {
-      // Already validated in the pre-flight pass below, so this cannot throw a
-      // ContractError here — it is re-read rather than re-validated.
-      proposals = (m.proposals ?? []).map((p, i) => validateProposal(p, i));
+      // Already validated in the pre-flight pass; re-read rather than re-checked.
+      proposals = (m.proposals ?? []) as Proposal[];
     }
   } catch (e) {
     // A contract violation is the caller's bug and belongs to the whole request,
@@ -175,18 +202,18 @@ async function handleEmail(
 
   // Stamp provenance onto every proposal. Not left to the extractor: a model
   // that forgets the message id produces a row that cannot answer "where did
-  // you get this?", and SPEC calls that non-negotiable.
-  const rows = proposals.map((p) =>
-    toExtractionRow({
-      ...p,
-      evidence: {
-        ...p.evidence,
-        message_id: m.message_id,
-        from: m.from,
-        ...(m.linked_uri ? { link: m.linked_uri } : {}),
-      },
-    }, id)
-  );
+  // you get this?", and SPEC calls that non-negotiable. These keys sit
+  // alongside the contract's quote/page — a queue card reading those two is
+  // unaffected, and page stays null for email.
+  const rows = proposals.map((p) => {
+    const evidence: EmailEvidence = {
+      ...p.evidence,
+      message_id: m.message_id,
+      from: m.from,
+      ...(m.linked_uri ? { link: m.linked_uri } : {}),
+    };
+    return toRow({ ...p, evidence }, id);
+  });
 
   const written = await insertExtractions(cfg, rows);
   await updateSource(cfg, id, { intake_status: "extracted", intake_note: null });
@@ -234,10 +261,10 @@ export async function handleRequest(request: Request): Promise<Response> {
   if ((req.mode ?? "propose") === "propose") {
     for (const m of req.messages) {
       try {
-        (m.proposals ?? []).forEach((p, i) => validateProposal(p, i));
+        (m.proposals ?? []).forEach((p, i) => checkProposal(p, i, m.message_id));
       } catch (e) {
         if (e instanceof ContractError) {
-          return json({ error: `${m.message_id}: ${e.message}` }, 400);
+          return json({ error: e.message }, 400);
         }
         throw e;
       }
