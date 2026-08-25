@@ -8,9 +8,18 @@ final class Store {
     var courses: [Course] = []
     var deliverables: [Deliverable] = []
 
+    /// Proposals waiting to be swept, best-first. Kept separate from `events`
+    /// and the rest: nothing in here is truth yet.
+    var queue: [Extraction] = []
+
     var lastSync: Date?
     var error: String?
     var loading = false
+
+    /// One review at a time. Approve is not idempotent from the client's side
+    /// — the server rejects a second attempt, but a double tap would still show
+    /// the reviewer an error for work that actually succeeded.
+    var reviewing = false
 
     private var ticker: Task<Void, Never>?
 
@@ -47,12 +56,85 @@ final class Store {
         ticker = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.load()
+                await self?.loadQueue()
                 try? await Task.sleep(for: .seconds(seconds))
             }
         }
     }
 
     func stopRefreshLoop() { ticker?.cancel(); ticker = nil }
+
+    // MARK: - The sweep
+
+    /// Confidence sorts the queue; it never gates it. Over-capture is the
+    /// chosen failure mode, so a low-confidence proposal still gets seen — it
+    /// just gets seen last, once the obvious ones are already cleared.
+    ///
+    /// Ordering has a second effect worth keeping: a `person` proposal usually
+    /// outranks the task that owes them, so by the time the task is approved
+    /// the person exists and `owed_to` resolves to a real row instead of null.
+    ///
+    func loadQueue() async {
+        do {
+            queue = try await Supa.pendingExtractions()
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Approve one proposal. `commit` overrides what the model proposed, so
+    /// editing and approving is a single call rather than a save followed by an
+    /// approve that could fail on its own.
+    func approve(_ item: Extraction, commit: Commit? = nil) async {
+        guard !reviewing else { return }
+        reviewing = true
+        defer { reviewing = false }
+        error = nil
+        do {
+            try await Supa.rpc("approve_extraction",
+                               ApproveParams(id: item.id, commit: commit, by: Self.author))
+            queue.removeAll { $0.id == item.id }
+            // The committed row belongs on the calendar now, so the surfaces
+            // behind the sweep should already be showing it when you go back.
+            await load()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Reject one proposal. The row stays — a rejected proposal is the record
+    /// of what the extractor got wrong, which is how the extractor gets tuned.
+    func reject(_ item: Extraction) async {
+        guard !reviewing else { return }
+        reviewing = true
+        defer { reviewing = false }
+        error = nil
+        do {
+            try await Supa.rpc("reject_extraction", RejectParams(id: item.id))
+            queue.removeAll { $0.id == item.id }
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Parameter names are the Postgres function's, so they are spelled the
+    /// way the function declares them rather than the way Swift would. Not
+    /// private, because the wire names are worth a test: a typo here does not
+    /// fail loudly, it just silently gets the function's defaults.
+    struct ApproveParams: Encodable {
+        let id: UUID
+        let commit: Commit?
+        let by: String
+        enum CodingKeys: String, CodingKey {
+            case id = "p_id", commit = "p_commit", by = "p_by"
+        }
+    }
+
+    struct RejectParams: Encodable {
+        let id: UUID
+        enum CodingKeys: String, CodingKey { case id = "p_id" }
+    }
 
     // MARK: - Write
 
