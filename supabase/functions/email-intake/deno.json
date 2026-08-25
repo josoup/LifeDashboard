@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@^0.120.0",
+    "zod": "npm:zod@^4.4.3",
+    "@anthropic-ai/sdk/helpers/zod": "npm:@anthropic-ai/sdk@^0.120.0/helpers/zod"
+  },
+  "tasks": {
+    "test": "deno test --allow-net --allow-env --allow-read",
+    "prompt": "deno run --allow-write emit-prompt.ts"
+  }
+}
