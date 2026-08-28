@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Weekly email sweep. Install:
+    cp com.josoup.lifedashboard.email-intake.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.josoup.lifedashboard.email-intake.plist
+
+  StartCalendarInterval does NOT wake a sleeping Mac. If the laptop is shut at
+  the scheduled time the job runs at the next wake instead, which for a weekly
+  prune is fine — but it is the reason mode=extract exists as an alternative.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.josoup.lifedashboard.email-intake</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>node</string>
+    <string>/Users/josue/LifeDashboard/tools/email-intake/intake.mjs</string>
+    <string>--fetch</string>
+    <string>newer_than:8d -in:sent</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>INTAKE_URL</key>
+    <string>https://vafufoksbubesiygmyri.supabase.co/functions/v1/email-intake</string>
+    <key>INTAKE_ACCOUNT</key>
+    <string>jlaurore@haverford.edu</string>
+    <!-- Set INTAKE_SHARED_SECRET here, or keep it in the keychain and export it
+         from a wrapper script. It is not in git. -->
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+
+  <!-- Sunday 09:00, an hour before the week starts mattering. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key><integer>0</integer>
+    <key>Hour</key><integer>9</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/email-intake.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/email-intake.err</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
